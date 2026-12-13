@@ -16,5 +16,6 @@ xcrun simctl ui "$udid" appearance light || true
 for variant in fora foraRise foraRiseLabel foraRiseGlass dentro dentroRise vazio reapontar; do
   xcrun simctl launch --terminate-running-process "$udid" "$app_id" -variant "$variant"
   sleep 4
-  python3 "$LAB_ROOT/scripts/lab.py" capture ios "$LAB_EXPERIMENT" "$variant" --target "$udid"
+  state="$(printf '%s' "$variant" | sed -E 's/([A-Z])/-\1/g' | tr '[:upper:]' '[:lower:]')"
+  python3 "$LAB_ROOT/scripts/lab.py" capture ios "$LAB_EXPERIMENT" "$state" --target "$udid"
 done
