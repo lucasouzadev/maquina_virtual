@@ -1,4 +1,5 @@
 appId: dev.lucasouza.recorte
+androidWebViewHierarchy: devtools
 ---
 - launchApp:
     clearState: true

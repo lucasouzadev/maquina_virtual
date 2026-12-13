@@ -12,7 +12,7 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/classes"
-"$tools/aapt2" link -I "$android_jar" -A web --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
+"$tools/aapt2" link --debug-mode -I "$android_jar" -A web --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
 javac --release 8 -encoding UTF-8 -classpath "$android_jar" -d "$work/classes" android/MainActivity.java
 "$tools/d8" --lib "$android_jar" --min-api 23 --output "$work" "$work/classes/dev/lucasouza/recorte/MainActivity.class"
 (cd "$work" && zip -q unsigned.apk classes.dex)
@@ -30,16 +30,17 @@ if adb "${adb_args[@]}" shell pm path "$app_id" | grep -q '^package:'; then
   adb "${adb_args[@]}" uninstall "$app_id"
 fi
 adb "${adb_args[@]}" install "$work/recorte.apk"
+adb "${adb_args[@]}" logcat -c
 adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
 
-for attempt in {1..8}; do
-  adb "${adb_args[@]}" shell uiautomator dump /data/local/tmp/recorte.xml
-  hierarchy="$(adb "${adb_args[@]}" shell cat /data/local/tmp/recorte.xml)"
-  if [[ "$hierarchy" == *'Sintonia fina'* ]]; then break; fi
+for attempt in {1..20}; do
+  readiness="$(adb "${adb_args[@]}" logcat -d -s RecorteQA)"
+  if [[ "$readiness" == *'Tela inicial pronta'* ]]; then break; fi
   sleep 1
 done
-if [[ "$hierarchy" != *'Sintonia fina'* ]]; then
-  echo 'A tela inicial não apareceu na hierarquia do Android.' >&2
+if [[ "$readiness" != *'Tela inicial pronta'* ]]; then
+  echo 'O WebView não confirmou a abertura da tela inicial do Android.' >&2
+  adb "${adb_args[@]}" logcat -d -s chromium | tail -30
   exit 1
 fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
@@ -54,5 +55,10 @@ maestro_args=()
 if [[ -n "${LAB_ANDROID_SERIAL:-}" ]]; then
   maestro_args=(--device "$LAB_ANDROID_SERIAL")
 fi
-maestro "${maestro_args[@]}" test --test-output-dir "$work/maestro" maestro/catalogo.yaml
+if ! maestro "${maestro_args[@]}" test --test-output-dir "$work/maestro" maestro/catalogo.yaml; then
+  adb "${adb_args[@]}" shell uiautomator dump /data/local/tmp/recorte.xml
+  adb "${adb_args[@]}" shell cat /data/local/tmp/recorte.xml
+  adb "${adb_args[@]}" logcat -d -s chromium | tail -30
+  exit 1
+fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
