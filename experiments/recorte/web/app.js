@@ -125,13 +125,13 @@ function timecode(seconds) {
   return `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
 }
 
-function setClip(id) {
+function setClip(id, layout = state.layout) {
   if (!clips.some(clip => clip.id === id)) return;
   if (!activeClips().some(clip => clip.id === id)) state.category = 'Tudo';
   state.clip = id;
   state.seconds = 0;
   state.playing = false;
-  state.layout = 'clip';
+  state.layout = layout;
   state.tab = 'explore';
 }
 
@@ -340,7 +340,7 @@ function editPanel() {
   const favorites = clips.map(clip => `<option value="${clip.id}" ${data.favorites.includes(clip.id) ? 'selected' : ''}>${clip.app}</option>`).join('');
   return `<form class="group" data-form="profile">
     <label><span>Nome</span><input name="name" class="field" value="${escapeHtml(profile.name)}" maxlength="35" required></label>
-    <label><span>Usuário</span><input name="handle" class="field" value="${escapeHtml(profile.handle)}" maxlength="24" pattern="[A-Za-z0-9_.\-]+" required></label>
+    <label><span>Usuário</span><input name="handle" class="field" value="${escapeHtml(profile.handle)}" maxlength="24" pattern="[A-Za-z0-9_.]+" required></label>
     <label><span>Bio</span><textarea name="bio" class="field" maxlength="160">${escapeHtml(profile.bio)}</textarea></label>
     <label><span>Apps favoritos</span><select name="favorites" class="field" multiple size="4">${favorites}</select></label>
     <button class="primary" type="submit">Salvar perfil</button></form>`;
@@ -442,7 +442,7 @@ const actions = {
     render(true);
   },
   community: value => { state.community = value; render(true); },
-  'open-clip': value => { closeSheet(true); setClip(value); render(true); },
+  'open-clip': value => { closeSheet(true); setClip(value, 'clip'); render(true); },
   previous: () => changeClip(-1),
   next: () => changeClip(1),
   play: () => {
@@ -477,8 +477,7 @@ const actions = {
     rememberSearch();
     closeSheet(true);
     state.category = value;
-    setClip(activeClips()[0].id);
-    state.layout = 'grid';
+    setClip(activeClips()[0].id, 'grid');
     render(true);
   },
   app: value => { if (state.sheets.at(-1)?.type === 'search') rememberSearch(); openSheet('app', value); },

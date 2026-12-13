@@ -32,6 +32,18 @@ fi
 adb "${adb_args[@]}" install "$work/recorte.apk"
 adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
 
+for attempt in {1..8}; do
+  adb "${adb_args[@]}" shell uiautomator dump /data/local/tmp/recorte.xml
+  hierarchy="$(adb "${adb_args[@]}" shell cat /data/local/tmp/recorte.xml)"
+  if [[ "$hierarchy" == *'Sintonia fina'* ]]; then break; fi
+  sleep 1
+done
+if [[ "$hierarchy" != *'Sintonia fina'* ]]; then
+  echo 'A tela inicial não apareceu na hierarquia do Android.' >&2
+  exit 1
+fi
+python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
+
 if ! command -v maestro >/dev/null 2>&1; then
   curl --fail --silent --show-error --location 'https://get.maestro.mobile.dev' | MAESTRO_VERSION=2.11.0 bash
   export PATH="$HOME/.maestro/bin:$PATH"
