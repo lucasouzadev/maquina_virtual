@@ -1,6 +1,7 @@
 package dev.lucasouza.recorte;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -18,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 public final class MainActivity extends Activity {
     private static final String FRONTEND = "https://recorte.invalid/";
     private WebView web;
+    private boolean debug;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -26,7 +28,7 @@ public final class MainActivity extends Activity {
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
 
-        boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debug);
         web = new WebView(this);
         web.setBackgroundColor(background);
@@ -43,21 +45,7 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
-                if (!debug || !FRONTEND.equals(url)) return;
-                String scenario = getIntent().getStringExtra("qa_state");
-                if (scenario == null) return;
-                view.evaluateJavascript(scenarioAssertion(scenario), value -> {
-                    if ("true".equals(value)) {
-                        view.postVisualStateCallback(0, new WebView.VisualStateCallback() {
-                            @Override
-                            public void onComplete(long requestId) {
-                                Log.i("RecorteQA", "Tela pronta: " + scenario);
-                            }
-                        });
-                    } else {
-                        Log.e("RecorteQA", "A tela não confirmou o cenário: " + scenario);
-                    }
-                });
+                if (FRONTEND.equals(url)) verifyScenario();
             }
         });
         if (debug) {
@@ -77,6 +65,30 @@ public final class MainActivity extends Activity {
         } catch (IOException error) {
             throw new IllegalStateException("Não foi possível ler o frontend empacotado", error);
         }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        verifyScenario();
+    }
+
+    private void verifyScenario() {
+        String scenario = getIntent().getStringExtra("qa_state");
+        if (!debug || scenario == null) return;
+        web.evaluateJavascript(scenarioAssertion(scenario), value -> {
+            if ("true".equals(value)) {
+                web.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+                    @Override
+                    public void onComplete(long requestId) {
+                        Log.i("RecorteQA", "Tela pronta: " + scenario);
+                    }
+                });
+            } else {
+                Log.e("RecorteQA", "A tela não confirmou o cenário: " + scenario);
+            }
+        });
     }
 
     private String scenarioAssertion(String scenario) {

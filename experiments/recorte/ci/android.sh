@@ -38,7 +38,7 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
 fi
 for state in inicio grade salvos; do
   adb "${adb_args[@]}" logcat -c
-  adb "${adb_args[@]}" shell am start -W -S -n "$app_id/.MainActivity" --es qa_state "$state"
+  adb "${adb_args[@]}" shell am start -W --activity-single-top -n "$app_id/.MainActivity" --es qa_state "$state"
   for attempt in {1..20}; do
     readiness="$(adb "${adb_args[@]}" logcat -d -s RecorteQA)"
     if [[ "$readiness" == *"Tela pronta: $state"* ]]; then break; fi
@@ -49,6 +49,7 @@ for state in inicio grade salvos; do
     adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
     exit 1
   fi
+  python3 android/wait_frame.py "$state"
   python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" "$state"
 done
 
