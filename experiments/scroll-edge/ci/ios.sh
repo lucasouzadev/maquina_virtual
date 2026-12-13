@@ -13,7 +13,7 @@ xcrun --sdk iphonesimulator swiftc -parse-as-library -sdk "$sdk" \
 codesign --force --sign - "$app"
 xcrun simctl install "$udid" "$app"
 xcrun simctl ui "$udid" appearance light || true
-for variant in fora foraRise foraRiseLabel foraRiseGlass dentro dentroRise vazio reapontar; do
+for variant in fora foraRise foraRiseLabel foraRiseGlass dentro dentroRise vazio reapontar dentroLabel foraPaiAlfa; do
   xcrun simctl launch --terminate-running-process "$udid" "$app_id" -variant "$variant"
   sleep 4
   state="$(printf '%s' "$variant" | sed -E 's/([A-Z])/-\1/g' | tr '[:upper:]' '[:lower:]')"

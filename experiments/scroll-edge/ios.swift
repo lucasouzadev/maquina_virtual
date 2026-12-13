@@ -12,6 +12,8 @@ enum Variant: String, CaseIterable {
   case dentroRise      // inside + 1% rise
   case vazio           // inside, container with height but no subviews
   case reapontar       // bar container first bound to another scroll, then re-pointed
+  case dentroLabel     // inside, container filled only by one clear-text label (band + 48 pt), no icons
+  case foraPaiAlfa     // fora, but the scroll's ancestor has alpha 0.999 and a tiny transform (Reanimated-like)
 }
 
 final class ProbeController: UIViewController {
@@ -57,7 +59,11 @@ final class ProbeController: UIViewController {
     caption.backgroundColor = .systemBackground
     view.addSubview(caption)
     bar.backgroundColor = .clear
-    let inside = variant == .dentro || variant == .dentroRise || variant == .vazio
+    let inside = variant == .dentro || variant == .dentroRise || variant == .vazio || variant == .dentroLabel
+    if variant == .foraPaiAlfa {
+      screen.alpha = 0.999
+      screen.transform = CGAffineTransform(translationX: 0, y: 0.001)
+    }
     (inside ? screen : bar).addSubview(container)
   }
 
@@ -70,7 +76,7 @@ final class ProbeController: UIViewController {
     other.frame = b
     let barHeight: CGFloat = 64 + view.safeAreaInsets.bottom
     bar.frame = CGRect(x: 0, y: b.height - barHeight, width: b.width, height: barHeight)
-    let rise: CGFloat = [.foraRise, .foraRiseLabel, .foraRiseGlass, .dentroRise].contains(variant) ? 48 : 0
+    let rise: CGFloat = [.foraRise, .foraRiseLabel, .foraRiseGlass, .dentroRise, .dentroLabel].contains(variant) ? 48 : 0
     let inside = container.superview === screen
     let origin = inside ? b.height - barHeight - rise : -rise
     container.frame = CGRect(x: 0, y: origin, width: b.width, height: barHeight + rise)
@@ -79,6 +85,14 @@ final class ProbeController: UIViewController {
   }
 
   private func fill(rise: CGFloat) {
+    if variant == .dentroLabel {
+      let label = UILabel(frame: container.bounds)
+      label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+      label.text = "."
+      label.textColor = .clear
+      container.addSubview(label)
+      return
+    }
     if variant != .vazio {
       let names = ["bubble.left.and.bubble.right", "book", "envelope", "tag"]
       let w = container.bounds.width / CGFloat(names.count)
