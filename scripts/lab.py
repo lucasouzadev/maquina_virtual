@@ -149,11 +149,50 @@ def capture(args):
     print(screenshot)
 
 
+def adapter_path(experiment, target):
+    extension = "ps1" if target == "windows" else "sh"
+    return ROOT / "experiments" / experiment / "ci" / f"{target}.{extension}"
+
+
+def plan(args):
+    targets = PLATFORMS if args.platform == "all" else (args.platform,)
+    if args.experiment:
+        experiments = {args.experiment}
+    elif args.base and set(args.base) != {"0"}:
+        changed = subprocess.check_output(
+            ["git", "-C", str(ROOT), "diff", "--no-renames", "--name-only", "-z", args.base, "HEAD", "--"],
+            timeout=30,
+        )
+        paths = [os.fsdecode(path) for path in changed.split(b"\0") if path]
+        experiments = set()
+        for path in paths:
+            if path == ".github/workflows/device-lab.yml" or path.startswith("scripts/"):
+                experiments.add("smoke")
+            parts = path.split("/")
+            if len(parts) >= 3 and parts[0] == "experiments":
+                try:
+                    experiments.add(slug(parts[1]))
+                except argparse.ArgumentTypeError:
+                    continue
+    else:
+        experiments = {"smoke"}
+
+    jobs = [
+        {"experiment": experiment, "platform": target}
+        for experiment in sorted(experiments)
+        for target in targets
+        if adapter_path(experiment, target).is_file()
+    ]
+    if args.experiment and not jobs:
+        raise ValueError(f"nenhum adaptador de {args.platform} encontrado para {args.experiment}")
+    print(json.dumps(jobs, separators=(",", ":")))
+
+
 def run(args):
     require_host(args.platform)
     experiment = ROOT / "experiments" / args.experiment
     windows = args.platform == "windows"
-    adapter = experiment / "ci" / f"{args.platform}{'.ps1' if windows else '.sh'}"
+    adapter = adapter_path(args.experiment, args.platform)
     if not adapter.is_file():
         raise ValueError(f"adaptador ausente: {adapter.relative_to(ROOT)}")
     destination = ROOT / "artifacts" / args.experiment / args.platform
@@ -193,6 +232,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor").set_defaults(action=doctor)
+    planner = commands.add_parser("plan")
+    planner.add_argument("--base", help="commit base para detectar experimentos alterados")
+    planner.add_argument("--experiment", type=slug)
+    planner.add_argument("--platform", choices=("all", *PLATFORMS), default="all")
+    planner.set_defaults(action=plan)
     boot = commands.add_parser("boot-ios")
     boot.add_argument("--target", help="UDID do simulador")
     boot.set_defaults(action=boot_ios)

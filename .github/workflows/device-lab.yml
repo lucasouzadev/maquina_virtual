@@ -5,13 +5,13 @@ on:
     paths:
       - '.github/workflows/device-lab.yml'
       - 'scripts/**'
-      - 'experiments/smoke/**'
+      - 'experiments/**'
   push:
     branches: [main]
     paths:
       - '.github/workflows/device-lab.yml'
       - 'scripts/**'
-      - 'experiments/smoke/**'
+      - 'experiments/**'
   workflow_dispatch:
     inputs:
       experiment:
@@ -30,16 +30,42 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    name: Selecionar experimentos
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.matrix.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gerar matriz
+        id: matrix
+        env:
+          LAB_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          LAB_EXPERIMENT: ${{ inputs.experiment }}
+          LAB_PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          if [[ -n "$LAB_EXPERIMENT" ]]; then
+            jobs="$(python3 scripts/lab.py plan --experiment "$LAB_EXPERIMENT" --platform "$LAB_PLATFORM")"
+          else
+            jobs="$(python3 scripts/lab.py plan --base "$LAB_BASE")"
+          fi
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
   capture:
-    name: Captura · ${{ matrix.platform }}
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    name: ${{ matrix.experiment }} · ${{ matrix.platform }}
     strategy:
       fail-fast: false
       matrix:
-        platform: ${{ fromJSON((inputs.platform == '' || inputs.platform == 'all') && '["ios","android","macos","windows"]' || format('["{0}"]', inputs.platform)) }}
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     runs-on: ${{ matrix.platform == 'android' && 'ubuntu-24.04' || matrix.platform == 'windows' && 'windows-2025' || 'macos-15' }}
     timeout-minutes: 30
     env:
-      LAB_EXPERIMENT: ${{ inputs.experiment || 'smoke' }}
+      LAB_EXPERIMENT: ${{ matrix.experiment }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -51,7 +77,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+          sudo udevadm trigger --settle --name-match=kvm
+          test -c /dev/kvm
           test -w /dev/kvm
 
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

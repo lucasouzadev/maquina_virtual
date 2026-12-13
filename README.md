@@ -15,7 +15,7 @@ O Capacitor oferece execução nativa em iOS e Android. A versão web pode ser t
 
 ## Primeiro teste
 
-Em **Actions → Device Lab → Run workflow**, escolha `smoke` e a plataforma. O smoke instala ou abre uma tela nativa mínima e gera `inicio.png` e `inicio.json` por plataforma. A execução também acontece quando a infraestrutura ou o smoke mudam em um PR para revisão.
+Em **Actions → Device Lab → Run workflow**, escolha `smoke` e a plataforma. O smoke instala ou abre uma tela nativa mínima e gera `inicio.png` e `inicio.json` por plataforma. Mudanças na infraestrutura disparam o smoke em PRs. Mudanças em uma ideia disparam os adaptadores que ela declara em sua pasta.
 
 Em um host com as ferramentas da plataforma, use Python 3.10+ para checar as CLIs e capturar um estado já aberto. No Windows, substitua `python3` por `python`.
 
