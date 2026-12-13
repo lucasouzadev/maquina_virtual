@@ -1,0 +1,13 @@
+appId: dev.lucasouza.recorte
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Sintonia fina"
+- tapOn: "Grade"
+- assertVisible: "Abrir O mapa se abre"
+- tapOn: "Abrir O mapa se abre"
+- assertVisible: "O mapa se abre"
+- tapOn: "Salvar clipe"
+- assertVisible: "Remover dos salvos"
+- tapOn: "Salvos"
+- assertVisible: "Abrir O mapa se abre"

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+app_id=dev.lucasouza.recorte
+sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Defina ANDROID_HOME}}"
+android_jar="$sdk/platforms/android-35/android.jar"
+tools="$sdk/build-tools/35.0.0"
+if [[ ! -x "$tools/aapt2" || ! -f "$android_jar" ]]; then
+  sdkmanager "build-tools;35.0.0" "platforms;android-35"
+fi
+
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/classes"
+"$tools/aapt2" link -I "$android_jar" -A web --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
+javac --release 8 -encoding UTF-8 -classpath "$android_jar" -d "$work/classes" android/MainActivity.java
+"$tools/d8" --lib "$android_jar" --min-api 23 --output "$work" "$work/classes/dev/lucasouza/recorte/MainActivity.class"
+(cd "$work" && zip -q unsigned.apk classes.dex)
+"$tools/zipalign" -p -f 4 "$work/unsigned.apk" "$work/aligned.apk"
+keytool -genkeypair -keystore "$work/recorte.jks" -storepass android -keypass android \
+  -alias recorte -dname 'CN=Recorte QA' -keyalg RSA -validity 1
+"$tools/apksigner" sign --ks "$work/recorte.jks" --ks-pass pass:android --out "$work/recorte.apk" "$work/aligned.apk"
+
+adb_args=()
+if [[ -n "${LAB_ANDROID_SERIAL:-}" ]]; then
+  adb_args=(-s "$LAB_ANDROID_SERIAL")
+fi
+# A new ephemeral signing key makes replacing an older recorte install impossible.
+if adb "${adb_args[@]}" shell pm path "$app_id" | grep -q '^package:'; then
+  adb "${adb_args[@]}" uninstall "$app_id"
+fi
+adb "${adb_args[@]}" install "$work/recorte.apk"
+adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
+
+if ! command -v maestro >/dev/null 2>&1; then
+  curl --fail --silent --show-error --location 'https://get.maestro.mobile.dev' | MAESTRO_VERSION=2.11.0 bash
+  export PATH="$HOME/.maestro/bin:$PATH"
+fi
+
+export MAESTRO_CLI_NO_ANALYTICS=1
+maestro_args=()
+if [[ -n "${LAB_ANDROID_SERIAL:-}" ]]; then
+  maestro_args=(--device "$LAB_ANDROID_SERIAL")
+fi
+maestro "${maestro_args[@]}" test --test-output-dir "$work/maestro" maestro/catalogo.yaml
+python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
