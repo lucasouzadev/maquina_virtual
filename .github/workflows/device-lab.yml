@@ -1,0 +1,123 @@
+name: Device Lab
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/device-lab.yml'
+      - 'scripts/**'
+      - 'experiments/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/device-lab.yml'
+      - 'scripts/**'
+      - 'experiments/**'
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: 'Pasta em experiments/'
+        type: string
+        required: true
+        default: smoke
+      platform:
+        description: 'Plataforma a executar'
+        type: choice
+        required: true
+        default: all
+        options: [all, ios, android, macos, windows]
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Selecionar experimentos
+    runs-on: ubuntu-24.04
+    outputs:
+      jobs: ${{ steps.matrix.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gerar matriz
+        id: matrix
+        env:
+          LAB_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          LAB_EXPERIMENT: ${{ inputs.experiment }}
+          LAB_PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          if [[ -n "$LAB_EXPERIMENT" ]]; then
+            jobs="$(python3 scripts/lab.py plan --experiment "$LAB_EXPERIMENT" --platform "$LAB_PLATFORM")"
+          else
+            jobs="$(python3 scripts/lab.py plan --base "$LAB_BASE")"
+          fi
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+  capture:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    name: ${{ matrix.experiment }} · ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    runs-on: ${{ matrix.platform == 'android' && 'ubuntu-24.04' || matrix.platform == 'windows' && 'windows-2025' || 'macos-15' }}
+    timeout-minutes: 30
+    env:
+      LAB_EXPERIMENT: ${{ matrix.experiment }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Ativar KVM
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --settle --name-match=kvm
+          test -c /dev/kvm
+          test -w /dev/kvm
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Executar no emulador Android
+        if: matrix.platform == 'android'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 scripts/lab.py run android "$LAB_EXPERIMENT"
+
+      - name: Executar no iOS Simulator
+        if: matrix.platform == 'ios'
+        shell: bash
+        run: |
+          LAB_IOS_UDID="$(python3 scripts/lab.py boot-ios)"
+          export LAB_IOS_UDID
+          python3 scripts/lab.py run ios "$LAB_EXPERIMENT"
+
+      - name: Executar no desktop macOS
+        if: matrix.platform == 'macos'
+        run: python3 scripts/lab.py run macos "$LAB_EXPERIMENT"
+
+      - name: Executar no desktop Windows
+        if: matrix.platform == 'windows'
+        run: python scripts/lab.py run windows "$env:LAB_EXPERIMENT"
+
+      - name: Publicar PNGs e metadados
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ env.LAB_EXPERIMENT }}-${{ matrix.platform }}
+          path: artifacts/${{ env.LAB_EXPERIMENT }}/${{ matrix.platform }}/
+          if-no-files-found: error
+          retention-days: 14
