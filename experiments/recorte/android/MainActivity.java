@@ -5,12 +5,18 @@ import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
+import android.webkit.ConsoleMessage;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
-    private static final String FRONTEND = "file:///android_asset/index.html";
+    private static final String FRONTEND = "https://recorte.invalid/";
     private WebView web;
 
     @Override
@@ -43,8 +49,34 @@ public final class MainActivity extends Activity {
                 });
             }
         });
+        if (debug) {
+            web.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onConsoleMessage(ConsoleMessage message) {
+                    if (message.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                        Log.e("RecorteQA", message.message());
+                    }
+                    return true;
+                }
+            });
+        }
         setContentView(web);
-        web.loadUrl(FRONTEND);
+        try {
+            web.loadDataWithBaseURL(FRONTEND, readFrontend(), "text/html", "UTF-8", FRONTEND);
+        } catch (IOException error) {
+            throw new IllegalStateException("Não foi possível ler o frontend empacotado", error);
+        }
+    }
+
+    private String readFrontend() throws IOException {
+        StringBuilder html = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+            getAssets().open("index.html"), StandardCharsets.UTF_8
+        ))) {
+            String line;
+            while ((line = reader.readLine()) != null) html.append(line).append('\n');
+        }
+        return html.toString();
     }
 
     @Override

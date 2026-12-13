@@ -4,11 +4,18 @@ androidWebViewHierarchy: devtools
 - launchApp:
     clearState: true
 - assertVisible: "Sintonia fina"
-- tapOn: "Grade"
-- assertVisible: "Abrir O mapa se abre"
-- tapOn: "Abrir O mapa se abre"
+- tapOn:
+    id: recorte-grid
+- assertVisible:
+    id: recorte-card-deriva
+- tapOn:
+    id: recorte-card-deriva
 - assertVisible: "O mapa se abre"
-- tapOn: "Salvar clipe"
-- assertVisible: "Remover dos salvos"
-- tapOn: "Salvos"
-- assertVisible: "Abrir O mapa se abre"
+- tapOn:
+    id: recorte-save
+- assertVisible:
+    id: recorte-save
+- tapOn:
+    id: recorte-nav-saved
+- assertVisible:
+    id: recorte-card-deriva

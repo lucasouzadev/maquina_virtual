@@ -91,14 +91,14 @@ function icon(name) {
 function buttonGlyph(symbol, title, action, options = {}) {
   const { value, pressed, disabled, text = '' } = options;
   return `<button type="button" class="icon-button" aria-label="${title}" title="${title}"
-    data-action="${action}"${value ? ` data-value="${value}"` : ''}
+    data-action="${action}"${action === 'save' ? ' id="recorte-save" data-testid="recorte-save"' : ''}${value ? ` data-value="${value}"` : ''}
     ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} ${disabled ? 'disabled' : ''}>
     ${icon(symbol)}${text ? `<span>${text}</span>` : ''}</button>`;
 }
 
 function selectButtons(items, action, selected, className = 'segment') {
   return `<div class="${className}"${className === 'chips' ? ' role="group" aria-label="Filtros"' : ''}>${items.map(([key, label]) =>
-    `<button class="${className === 'chips' ? 'chip' : ''}" type="button" data-action="${action}" data-value="${key}" aria-pressed="${key === selected}">${label}</button>`
+    `<button class="${className === 'chips' ? 'chip' : ''}" type="button" data-action="${action}" data-value="${key}" ${action === 'layout' ? `id="recorte-${key}" data-testid="recorte-${key}"` : ''} aria-pressed="${key === selected}">${label}</button>`
   ).join('')}</div>`;
 }
 
@@ -150,8 +150,8 @@ function artwork(clip) {
     <div class="art-caption">${clip.app}<span>${clip.title}</span></div></div>`;
 }
 
-function thumbGrid(items) {
-  return `<div class="thumb-grid">${items.map(clip => `<button class="thumb" type="button" data-action="open-clip" data-value="${clip.id}" aria-label="Abrir ${clip.title}">
+function thumbGrid(items, prefix = 'recorte-card') {
+  return `<div class="thumb-grid">${items.map(clip => `<button class="thumb" type="button" data-action="open-clip" data-value="${clip.id}" id="${prefix}-${clip.id}" data-testid="${prefix}-${clip.id}" aria-label="Abrir ${clip.title}">
     ${artwork(clip)}<strong>${clip.title}</strong><small>${clip.app} · ${clip.tag}</small></button>`).join('')}</div>`;
 }
 
@@ -253,7 +253,7 @@ function render(resetScroll = false) {
   </div></header>
   <main id="main"><div class="shell content">${pages[state.tab]()}</div></main>
   <footer class="bottom"><nav class="shell tabbar" aria-label="Navegação principal">
-    ${tabs.map(([id, symbol, label]) => `<button class="tab" type="button" data-action="nav" data-value="${id}" ${id === state.tab ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}
+    ${tabs.map(([id, symbol, label]) => `<button class="tab" type="button" data-action="nav" data-value="${id}" id="recorte-nav-${id}" data-testid="recorte-nav-${id}" ${id === state.tab ? 'aria-current="page"' : ''}>${icon(symbol)}<span>${label}</span></button>`).join('')}
   </nav></footer>`;
   document.querySelector('main').scrollTop = oldScroll;
   if (active && active.dataset.action && !sheet.open) {
@@ -362,7 +362,7 @@ function contents(current) {
   if (current.type === 'person') {
     const entry = person(current.id);
     return ['Perfil', `<div class="profile-head">${avatar(entry, true)}<div><h3>${entry.name}</h3><p class="subtle">@${entry.handle}</p></div>${followButton(entry.id)}</div>
-      <p class="group subtle">${entry.bio}</p>${thumbGrid(clips.filter(clip => clip.creator === entry.id))}`];
+      <p class="group subtle">${entry.bio}</p>${thumbGrid(clips.filter(clip => clip.creator === entry.id), 'recorte-perfil')}`];
   }
   if (current.type === 'following') return ['Seguindo', data.follows.length ? personRows(creators.filter(entry => data.follows.includes(entry.id))) : '<p class="empty">Você ainda não segue criadores.</p>'];
   if (current.type === 'edit') return ['Editar perfil', editPanel()];

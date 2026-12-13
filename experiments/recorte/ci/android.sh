@@ -11,8 +11,9 @@ fi
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir "$work/classes"
-"$tools/aapt2" link --debug-mode -I "$android_jar" -A web --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
+mkdir "$work/classes" "$work/assets"
+python3 android/bundle_web.py "$work/assets/index.html"
+"$tools/aapt2" link --debug-mode -I "$android_jar" -A "$work/assets" --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
 javac --release 8 -encoding UTF-8 -classpath "$android_jar" -d "$work/classes" android/MainActivity.java
 "$tools/d8" --lib "$android_jar" --min-api 23 --output "$work" "$work/classes/dev/lucasouza/recorte/MainActivity.class"
 (cd "$work" && zip -q unsigned.apk classes.dex)
@@ -40,7 +41,7 @@ for attempt in {1..20}; do
 done
 if [[ "$readiness" != *'Tela inicial pronta'* ]]; then
   echo 'O WebView não confirmou a abertura da tela inicial do Android.' >&2
-  adb "${adb_args[@]}" logcat -d -s chromium | tail -30
+  adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
   exit 1
 fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
@@ -58,7 +59,7 @@ fi
 if ! maestro "${maestro_args[@]}" test --test-output-dir "$work/maestro" maestro/catalogo.yaml; then
   adb "${adb_args[@]}" shell uiautomator dump /data/local/tmp/recorte.xml
   adb "${adb_args[@]}" shell cat /data/local/tmp/recorte.xml
-  adb "${adb_args[@]}" logcat -d -s chromium | tail -30
+  adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
   exit 1
 fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
