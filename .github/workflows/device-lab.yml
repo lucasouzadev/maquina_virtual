@@ -2,20 +2,23 @@ name: Device Lab
 
 on:
   pull_request:
-    paths:
-      - '.github/workflows/device-lab.yml'
-      - 'scripts/**'
-      - 'experiments/**'
-  push:
     branches: [main]
     paths:
       - '.github/workflows/device-lab.yml'
       - 'scripts/**'
+      - 'fixtures/smoke/**'
+      - 'experiments/**'
+  push:
+    branches: [main, 'experiment/*']
+    paths:
+      - '.github/workflows/device-lab.yml'
+      - 'scripts/**'
+      - 'fixtures/smoke/**'
       - 'experiments/**'
   workflow_dispatch:
     inputs:
       experiment:
-        description: 'Pasta em experiments/'
+        description: 'Nome da ideia ou smoke para testar o laboratório'
         type: string
         required: true
         default: smoke
@@ -31,7 +34,8 @@ permissions:
 
 jobs:
   plan:
-    name: Selecionar experimentos
+    name: Selecionar testes
+    if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-24.04
     outputs:
       jobs: ${{ steps.matrix.outputs.jobs }}
@@ -49,6 +53,8 @@ jobs:
         run: |
           if [[ -n "$LAB_EXPERIMENT" ]]; then
             jobs="$(python3 scripts/lab.py plan --experiment "$LAB_EXPERIMENT" --platform "$LAB_PLATFORM")"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" == experiment/* ]]; then
+            jobs="$(python3 scripts/lab.py plan --branch "$GITHUB_REF_NAME")"
           else
             jobs="$(python3 scripts/lab.py plan --base "$LAB_BASE")"
           fi

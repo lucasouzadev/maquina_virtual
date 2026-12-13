@@ -151,48 +151,54 @@ def capture(args):
     print(screenshot)
 
 
+def experiment_root(experiment):
+    if experiment == "smoke":
+        return ROOT / "fixtures" / "smoke"
+    return ROOT / "experiments" / experiment
+
+
 def adapter_path(experiment, target):
     extension = "ps1" if target == "windows" else "sh"
-    return ROOT / "experiments" / experiment / "ci" / f"{target}.{extension}"
+    return experiment_root(experiment) / "ci" / f"{target}.{extension}"
 
 
 def plan(args):
     targets = PLATFORMS if args.platform == "all" else (args.platform,)
-    if args.experiment:
-        experiments = {args.experiment}
+    experiment = args.experiment or "smoke"
+
+    if args.branch:
+        prefix, _, name = args.branch.partition("/")
+        if prefix != "experiment" or name == "smoke":
+            raise ValueError("use experiment/<slug> com um nome diferente de smoke")
+        experiment = slug(name)
     elif args.base and set(args.base) != {"0"}:
         changed = subprocess.check_output(
             ["git", "-C", str(ROOT), "diff", "--no-renames", "--name-only", "-z", args.base, "HEAD", "--"],
             timeout=30,
         )
         paths = [os.fsdecode(path) for path in changed.split(b"\0") if path]
-        experiments = set()
-        for path in paths:
-            if path == ".github/workflows/device-lab.yml" or path.startswith("scripts/"):
-                experiments.add("smoke")
-            parts = path.split("/")
-            if len(parts) >= 3 and parts[0] == "experiments":
-                try:
-                    experiments.add(slug(parts[1]))
-                except argparse.ArgumentTypeError:
-                    continue
-    else:
-        experiments = {"smoke"}
+        if any(path.startswith("experiments/") and (ROOT / path).exists() for path in paths):
+            raise ValueError("a main é a base do laboratório. Envie ideias para experiment/<slug>.")
+        if not any(
+            path == ".github/workflows/device-lab.yml" or path.startswith(("scripts/", "fixtures/smoke/"))
+            for path in paths
+        ):
+            print("[]")
+            return
 
     jobs = [
         {"experiment": experiment, "platform": target}
-        for experiment in sorted(experiments)
         for target in targets
         if adapter_path(experiment, target).is_file()
     ]
     if args.experiment and not jobs:
-        raise ValueError(f"nenhum adaptador de {args.platform} encontrado para {args.experiment}")
+        raise ValueError(f"nenhum adaptador de {args.platform} encontrado para {experiment}")
     print(json.dumps(jobs, separators=(",", ":")))
 
 
 def run(args):
     require_host(args.platform)
-    experiment = ROOT / "experiments" / args.experiment
+    experiment = experiment_root(args.experiment)
     windows = args.platform == "windows"
     adapter = adapter_path(args.experiment, args.platform)
     if not adapter.is_file():
@@ -235,8 +241,10 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor").set_defaults(action=doctor)
     planner = commands.add_parser("plan")
-    planner.add_argument("--base", help="commit base para detectar experimentos alterados")
-    planner.add_argument("--experiment", type=slug)
+    selection = planner.add_mutually_exclusive_group()
+    selection.add_argument("--base", help="commit base para verificar mudanças na infraestrutura")
+    selection.add_argument("--branch", help="branch experiment/<slug> para testar uma ideia")
+    selection.add_argument("--experiment", type=slug)
     planner.add_argument("--platform", choices=("all", *PLATFORMS), default="all")
     planner.set_defaults(action=plan)
     boot = commands.add_parser("boot-ios")
@@ -254,7 +262,7 @@ def main():
     args = parser.parse_args()
     try:
         args.action(args)
-    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+    except (argparse.ArgumentTypeError, ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
         parser.exit(1, f"lab: {error}\n")
 
 
