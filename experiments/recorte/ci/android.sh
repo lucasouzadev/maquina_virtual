@@ -15,7 +15,8 @@ mkdir "$work/classes" "$work/assets"
 python3 android/bundle_web.py "$work/assets/index.html"
 "$tools/aapt2" link --debug-mode -I "$android_jar" -A "$work/assets" --manifest android/AndroidManifest.xml -o "$work/unsigned.apk"
 javac --release 8 -encoding UTF-8 -classpath "$android_jar" -d "$work/classes" android/MainActivity.java
-"$tools/d8" --lib "$android_jar" --min-api 23 --output "$work" "$work/classes/dev/lucasouza/recorte/MainActivity.class"
+jar --create --file "$work/classes.jar" -C "$work/classes" .
+"$tools/d8" --lib "$android_jar" --min-api 24 --output "$work" "$work/classes.jar"
 (cd "$work" && zip -q unsigned.apk classes.dex)
 "$tools/zipalign" -p -f 4 "$work/unsigned.apk" "$work/aligned.apk"
 keytool -genkeypair -keystore "$work/recorte.jks" -storepass android -keypass android \
