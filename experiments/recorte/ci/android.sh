@@ -32,6 +32,10 @@ if adb "${adb_args[@]}" shell pm path "$app_id" | grep -q '^package:'; then
   adb "${adb_args[@]}" uninstall "$app_id"
 fi
 adb "${adb_args[@]}" install "$work/recorte.apk"
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  # The hosted AVD can show a background Pixel Launcher ANR over the foreground app.
+  adb "${adb_args[@]}" shell am force-stop com.google.android.apps.nexuslauncher
+fi
 adb "${adb_args[@]}" logcat -c
 adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
 

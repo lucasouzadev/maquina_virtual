@@ -2,7 +2,7 @@ appId: dev.lucasouza.recorte
 androidWebViewHierarchy: devtools
 ---
 - launchApp:
-    clearState: true
+    stopApp: false
 - assertVisible: "Sintonia fina"
 - tapOn:
     id: recorte-grid
