@@ -62,7 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.jobs) }}
-    runs-on: ${{ matrix.platform == 'android' && 'ubuntu-24.04' || matrix.platform == 'windows' && 'windows-2025' || 'macos-15' }}
+    runs-on: ${{ matrix.platform == 'android' && 'ubuntu-24.04' || matrix.platform == 'windows' && 'windows-2025' || matrix.platform == 'ios' && 'xcode-27' || 'macos-15' }}
     timeout-minutes: 30
     env:
       LAB_EXPERIMENT: ${{ matrix.experiment }}
@@ -102,6 +102,7 @@ jobs:
         if: matrix.platform == 'ios'
         shell: bash
         run: |
+          xcodebuild -version
           LAB_IOS_UDID="$(python3 scripts/lab.py boot-ios)"
           export LAB_IOS_UDID
           python3 scripts/lab.py run ios "$LAB_EXPERIMENT"

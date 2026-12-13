@@ -29,7 +29,7 @@ Para gestos e transições, grave uma reprodução curta quando fizer diferença
 
 Crie `experiments/<slug>/ci/ios.sh`, `android.sh`, `macos.sh` ou `windows.ps1` para cada alvo que a ideia suporta. O laboratório executa o adaptador com o diretório do experimento como diretório de trabalho.
 
-- O runner do iOS já fornece `LAB_IOS_UDID` e espera a inicialização do Simulator. O runner Android inicia um Pixel 6 virtual com API 35 e disponibiliza o emulador via ADB.
+- O runner `xcode-27` do iOS já fornece `LAB_IOS_UDID` e espera a inicialização do Simulator. O runner Android inicia um Pixel 6 virtual com API 35 e disponibiliza o emulador via ADB.
 - O adaptador instala as dependências específicas do experimento, compila, abre o app e aguarda a tela alvo. Pode dirigir gestos via Maestro (iOS/Android) ou automação própria do desktop antes de chamar a captura.
 - Chame `python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio` no adaptador Android. Ajuste plataforma, alvo e estado nos demais. A captura herda `LAB_OUTPUT` e grava o PNG e o JSON no mesmo diretório temporário. O comando `run` valida somente as capturas produzidas naquela execução antes de publicá-las.
 - Para o desktop, abra apenas a janela do protótipo na VM do GitHub. Se as permissões ou a sessão gráfica impedirem a prova, rode a captura em um host interativo confiável e traga o PNG dessa sessão. Uma captura em branco ou de outra janela invalida a evidência.
