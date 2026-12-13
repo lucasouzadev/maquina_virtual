@@ -50,13 +50,21 @@ if [[ "$readiness" != *'Tela inicial pronta'* ]]; then
   exit 1
 fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
+python3 android/verify_catalog.py
+python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
 
+if [[ "${RECORTE_RUN_MAESTRO:-0}" != 1 ]]; then exit 0; fi
+
+# Start the optional Maestro run with the same fresh state as ADB.
+adb "${adb_args[@]}" shell pm clear "$app_id"
+adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
 if ! command -v maestro >/dev/null 2>&1; then
   curl --fail --silent --show-error --location 'https://get.maestro.mobile.dev' | MAESTRO_VERSION=2.11.0 bash
   export PATH="$HOME/.maestro/bin:$PATH"
 fi
 
 export MAESTRO_CLI_NO_ANALYTICS=1
+export JAVA_OPTS="${JAVA_OPTS:-} -Xmx512m -XX:ActiveProcessorCount=2"
 maestro_args=()
 if [[ -n "${LAB_ANDROID_SERIAL:-}" ]]; then
   maestro_args=(--device "$LAB_ANDROID_SERIAL")
@@ -67,4 +75,3 @@ if ! maestro "${maestro_args[@]}" test --test-output-dir "$work/maestro" maestro
   adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
   exit 1
 fi
-python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
