@@ -36,22 +36,21 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
   # The hosted AVD can show a background Pixel Launcher ANR over the foreground app.
   adb "${adb_args[@]}" shell am force-stop com.google.android.apps.nexuslauncher
 fi
-adb "${adb_args[@]}" logcat -c
-adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
-
-for attempt in {1..20}; do
-  readiness="$(adb "${adb_args[@]}" logcat -d -s RecorteQA)"
-  if [[ "$readiness" == *'Tela inicial pronta'* ]]; then break; fi
-  sleep 1
+for state in inicio grade salvos; do
+  adb "${adb_args[@]}" logcat -c
+  adb "${adb_args[@]}" shell am start -W -S -n "$app_id/.MainActivity" --es qa_state "$state"
+  for attempt in {1..20}; do
+    readiness="$(adb "${adb_args[@]}" logcat -d -s RecorteQA)"
+    if [[ "$readiness" == *"Tela pronta: $state"* ]]; then break; fi
+    sleep 1
+  done
+  if [[ "$readiness" != *"Tela pronta: $state"* ]]; then
+    echo "O WebView não confirmou a tela $state." >&2
+    adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
+    exit 1
+  fi
+  python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" "$state"
 done
-if [[ "$readiness" != *'Tela inicial pronta'* ]]; then
-  echo 'O WebView não confirmou a abertura da tela inicial do Android.' >&2
-  adb "${adb_args[@]}" logcat -d -s RecorteQA chromium AndroidRuntime | tail -40
-  exit 1
-fi
-python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
-node --experimental-websocket android/verify_catalog.mjs
-python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
 
 if [[ "${RECORTE_RUN_MAESTRO:-0}" != 1 ]]; then exit 0; fi
 

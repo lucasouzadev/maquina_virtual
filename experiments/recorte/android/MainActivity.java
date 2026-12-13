@@ -44,8 +44,19 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (!debug || !FRONTEND.equals(url)) return;
-                view.evaluateJavascript("window.Recorte?.ready === true && !!document.querySelector('.feature h2')", value -> {
-                    if ("true".equals(value)) Log.i("RecorteQA", "Tela inicial pronta");
+                String scenario = getIntent().getStringExtra("qa_state");
+                if (scenario == null) return;
+                view.evaluateJavascript(scenarioAssertion(scenario), value -> {
+                    if ("true".equals(value)) {
+                        view.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+                            @Override
+                            public void onComplete(long requestId) {
+                                Log.i("RecorteQA", "Tela pronta: " + scenario);
+                            }
+                        });
+                    } else {
+                        Log.e("RecorteQA", "A tela não confirmou o cenário: " + scenario);
+                    }
                 });
             }
         });
@@ -65,6 +76,26 @@ public final class MainActivity extends Activity {
             web.loadDataWithBaseURL(FRONTEND, readFrontend(), "text/html", "UTF-8", FRONTEND);
         } catch (IOException error) {
             throw new IllegalStateException("Não foi possível ler o frontend empacotado", error);
+        }
+    }
+
+    private String scenarioAssertion(String scenario) {
+        switch (scenario) {
+            case "inicio":
+                return "window.Recorte?.ready === true && document.querySelector('.feature h2')?.textContent === 'Sintonia fina'";
+            case "grade":
+                return "document.querySelector('#recorte-grid')?.click();"
+                    + "document.querySelectorAll('.thumb').length === 6";
+            case "salvos":
+                return "document.querySelector('#recorte-grid')?.click();"
+                    + "document.querySelector('#recorte-card-deriva')?.click();"
+                    + "const save = document.querySelector('#recorte-save');"
+                    + "if (save?.getAttribute('aria-pressed') !== 'true') save?.click();"
+                    + "document.querySelector('#recorte-nav-saved')?.click();"
+                    + "document.querySelector('main h1')?.textContent === 'Salvos'"
+                    + " && !!document.querySelector('#recorte-card-deriva')";
+            default:
+                return "false";
         }
     }
 
