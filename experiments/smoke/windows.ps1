@@ -1,4 +1,6 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([Parameter(Mandatory)][string]$ReadyPath)
+
+$ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
 
 $form = [System.Windows.Forms.Form]::new()
@@ -15,6 +17,10 @@ $title.ForeColor = [System.Drawing.Color]::White
 $title.Dock = 'Fill'
 $title.TextAlign = 'MiddleCenter'
 $form.Controls.Add($title)
+$form.Add_Shown({
+    $form.Refresh()
+    [System.IO.File]::WriteAllText($ReadyPath, 'ready')
+})
 try {
     [System.Windows.Forms.Application]::Run($form)
 } finally {

@@ -42,12 +42,13 @@ def require_host(target):
         raise ValueError(f"{target}: {issue}")
 
 
-def output(command):
-    return subprocess.check_output(command, text=True, timeout=30).strip()
+def output(command, timeout=30):
+    return subprocess.check_output(command, text=True, timeout=timeout).strip()
 
 
 def ios_devices():
-    data = json.loads(output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+    # A cold CoreSimulator service can spend minutes mounting bundled runtimes.
+    data = json.loads(output(["xcrun", "simctl", "list", "devices", "available", "-j"], timeout=240))
     for runtime, devices in data["devices"].items():
         if ".iOS-" in runtime:
             for device in devices:

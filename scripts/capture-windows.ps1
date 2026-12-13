@@ -25,35 +25,37 @@ if ($window -eq [IntPtr]::Zero -or -not [LabWindow]::GetWindowRect($window, [ref
     throw "O processo $AppPid precisa ter uma janela aberta."
 }
 
+function Test-WindowPixels([System.Drawing.Bitmap]$Bitmap) {
+    $first = $Bitmap.GetPixel(0, 0).ToArgb()
+    for ($y = 0; $y -lt $Bitmap.Height; $y += 4) {
+        for ($x = 0; $x -lt $Bitmap.Width; $x += 4) {
+            if ($Bitmap.GetPixel($x, $y).ToArgb() -ne $first) { return $true }
+        }
+    }
+    return $false
+}
+
 $image = [System.Drawing.Bitmap]::new(($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top))
 try {
-    $graphics = [System.Drawing.Graphics]::FromImage($image)
-    try {
-        $dc = $graphics.GetHdc()
+    foreach ($flags in @(2, 0)) {
+        $graphics = [System.Drawing.Graphics]::FromImage($image)
         try {
-            # PW_RENDERFULLCONTENT inclui o conteúdo composto quando o app oferece suporte.
-            if (-not [LabWindow]::PrintWindow($window, $dc, 2)) {
-                throw 'A janela não pôde ser capturada nesta sessão.'
+            $graphics.Clear([System.Drawing.Color]::Black)
+            $dc = $graphics.GetHdc()
+            try {
+                $printed = [LabWindow]::PrintWindow($window, $dc, $flags)
+            } finally {
+                $graphics.ReleaseHdc($dc)
             }
         } finally {
-            $graphics.ReleaseHdc($dc)
+            $graphics.Dispose()
         }
-    } finally {
-        $graphics.Dispose()
-    }
-
-    $colors = [System.Collections.Generic.HashSet[int]]::new()
-    for ($x = 1; $x -lt 10; $x++) {
-        for ($y = 1; $y -lt 10; $y++) {
-            $pixel = $image.GetPixel([int][Math]::Floor($image.Width * $x / 10),
-                                     [int][Math]::Floor($image.Height * $y / 10))
-            [void]$colors.Add($pixel.ToArgb())
+        if ($printed -and (Test-WindowPixels $image)) {
+            $image.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
+            return
         }
     }
-    if ($colors.Count -lt 2) {
-        throw 'A captura saiu em branco. Verifique a sessão gráfica e a janela do aplicativo.'
-    }
-    $image.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    throw 'A janela não pôde ser capturada ou saiu em branco. Verifique a sessão gráfica e a janela.'
 } finally {
     $image.Dispose()
 }
