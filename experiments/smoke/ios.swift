@@ -14,12 +14,27 @@ final class SmokeViewController: UIViewController {
 
 @main
 final class App: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(
         _ application: UIApplication,
-        didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
+        configurationForConnecting session: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: "Smoke", sessionRole: session.role)
+        configuration.delegateClass = SmokeSceneDelegate.self
+        return configuration
+    }
+}
+
+@objc(SmokeSceneDelegate)
+final class SmokeSceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) {
+        guard let scene = scene as? UIWindowScene else { return }
         let controller = SmokeViewController()
         controller.view.backgroundColor = UIColor(red: 0.08, green: 0.15, blue: 0.28, alpha: 1)
         let title = UILabel()
@@ -32,10 +47,9 @@ final class App: UIResponder, UIApplicationDelegate {
             title.centerXAnchor.constraint(equalTo: controller.view.centerXAnchor),
             title.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor)
         ])
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        let window = UIWindow(windowScene: scene)
         window.rootViewController = controller
         window.makeKeyAndVisible()
         self.window = window
-        return true
     }
 }
