@@ -14,6 +14,10 @@ enum Variant: String, CaseIterable {
   case reapontar       // bar container first bound to another scroll, then re-pointed
   case dentroLabel     // inside, container filled only by one clear-text label (band + 48 pt), no icons
   case foraPaiAlfa     // fora, but the scroll's ancestor has alpha 0.999 and a tiny transform (Reanimated-like)
+  case reapontarAtivo  // bar container bound to a VISIBLE list first (effect drawn), then that list hides and it re-points
+  case recriar         // as reapontarAtivo, but the interaction is removed and a new one added instead of re-pointing
+  case dentroAlfa      // inside, only one label whose "." is black at 2% alpha, full size
+  case dentroView      // inside, only one plain view at 1% black, full size
 }
 
 final class ProbeController: UIViewController {
@@ -59,7 +63,25 @@ final class ProbeController: UIViewController {
     caption.backgroundColor = .systemBackground
     view.addSubview(caption)
     bar.backgroundColor = .clear
-    let inside = variant == .dentro || variant == .dentroRise || variant == .vazio || variant == .dentroLabel
+    let inside = [.dentro, .dentroRise, .vazio, .dentroLabel, .dentroAlfa, .dentroView].contains(variant)
+    if variant == .reapontarAtivo || variant == .recriar {
+      other.isHidden = false
+      screen.bringSubviewToFront(other)
+      var y: CGFloat = 70
+      for i in 0..<40 {
+        let block = UIView(frame: CGRect(x: 16, y: y, width: 360, height: 70))
+        block.backgroundColor = UIColor.systemTeal.withAlphaComponent(0.85)
+        block.layer.cornerRadius = 16
+        let label = UILabel(frame: block.bounds.insetBy(dx: 12, dy: 8))
+        label.text = "Outra lista \(i)"
+        label.textColor = .white
+        block.addSubview(label)
+        other.addSubview(block)
+        y += 82
+      }
+      other.contentSize = CGSize(width: 390, height: y)
+      other.backgroundColor = .systemBackground
+    }
     if variant == .foraPaiAlfa {
       screen.alpha = 0.999
       screen.transform = CGAffineTransform(translationX: 0, y: 0.001)
@@ -76,7 +98,7 @@ final class ProbeController: UIViewController {
     other.frame = b
     let barHeight: CGFloat = 64 + view.safeAreaInsets.bottom
     bar.frame = CGRect(x: 0, y: b.height - barHeight, width: b.width, height: barHeight)
-    let rise: CGFloat = [.foraRise, .foraRiseLabel, .foraRiseGlass, .dentroRise, .dentroLabel].contains(variant) ? 48 : 0
+    let rise: CGFloat = [.foraRise, .foraRiseLabel, .foraRiseGlass, .dentroRise, .dentroLabel, .dentroAlfa, .dentroView].contains(variant) ? 48 : 0
     let inside = container.superview === screen
     let origin = inside ? b.height - barHeight - rise : -rise
     container.frame = CGRect(x: 0, y: origin, width: b.width, height: barHeight + rise)
@@ -85,6 +107,19 @@ final class ProbeController: UIViewController {
   }
 
   private func fill(rise: CGFloat) {
+    if variant == .dentroView {
+      let filler = UIView(frame: container.bounds)
+      filler.backgroundColor = UIColor.black.withAlphaComponent(0.01)
+      container.addSubview(filler)
+      return
+    }
+    if variant == .dentroAlfa {
+      let label = UILabel(frame: container.bounds)
+      label.text = "."
+      label.textColor = UIColor.black.withAlphaComponent(0.02)
+      container.addSubview(label)
+      return
+    }
     if variant == .dentroLabel {
       let label = UILabel(frame: container.bounds)
       label.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -133,6 +168,23 @@ final class ProbeController: UIViewController {
     interaction = edge
     if variant == .reapontar {
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { edge.scrollView = self.scroll }
+    }
+    if variant == .reapontarAtivo || variant == .recriar {
+      other.bottomEdgeEffect.style = .soft
+      edge.scrollView = other
+      DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+        self.other.isHidden = true
+        if self.variant == .recriar {
+          self.container.removeInteraction(edge)
+          let fresh = UIScrollEdgeElementContainerInteraction()
+          fresh.scrollView = self.scroll
+          fresh.edge = .bottom
+          self.container.addInteraction(fresh)
+          self.interaction = fresh
+        } else {
+          edge.scrollView = self.scroll
+        }
+      }
     }
   }
 }
