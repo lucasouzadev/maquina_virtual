@@ -63,8 +63,9 @@ def boot_ios(args):
     ]
     if not candidates:
         raise ValueError("nenhum iPhone Simulator disponível ou UDID inválido")
-    _, device = max(candidates, key=lambda item: tuple(map(int, item[0].split("."))))
+    version, device = max(candidates, key=lambda item: tuple(map(int, item[0].split("."))))
     udid = device["udid"]
+    print(f"Iniciando {device['name']} com iOS {version}", file=sys.stderr)
     if device["state"] == "Shutdown":
         subprocess.run(["xcrun", "simctl", "boot", udid], check=True, timeout=90, stdout=sys.stderr)
     subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, timeout=240, stdout=sys.stderr)

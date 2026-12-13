@@ -13,7 +13,6 @@ sdk="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 xcrun --sdk iphonesimulator swiftc -parse-as-library \
   -sdk "$sdk" -target "$(uname -m)-apple-ios17.0-simulator" ios.swift -o "$app/Lab"
 codesign --force --sign - "$app"
-xcrun simctl status_bar "$udid" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
 xcrun simctl install "$udid" "$app"
 container="$(xcrun simctl get_app_container "$udid" "$app_id" data)"
 marker="$container/tmp/device-lab-ready"
