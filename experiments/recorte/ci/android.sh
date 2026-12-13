@@ -50,12 +50,12 @@ if [[ "$readiness" != *'Tela inicial pronta'* ]]; then
   exit 1
 fi
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" inicio
-python3 android/verify_catalog.py
+node --experimental-websocket android/verify_catalog.mjs
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" salvos
 
 if [[ "${RECORTE_RUN_MAESTRO:-0}" != 1 ]]; then exit 0; fi
 
-# Start the optional Maestro run with the same fresh state as ADB.
+# Start the optional Maestro run with the same fresh state as the Device Lab test.
 adb "${adb_args[@]}" shell pm clear "$app_id"
 adb "${adb_args[@]}" shell am start -W -n "$app_id/.MainActivity"
 if ! command -v maestro >/dev/null 2>&1; then

@@ -17,4 +17,4 @@ python3 -m http.server --directory web 8000
 
 Abra http://localhost:8000. A partir da raiz do repositório, use `python3 scripts/lab.py run android recorte` com um emulador iniciado. Para iOS, exporte o UDID retornado por `python3 scripts/lab.py boot-ios` em `LAB_IOS_UDID` antes de `python3 scripts/lab.py run ios recorte`.
 
-O push em `experiment/recorte` aciona os dois adaptadores. O Android usa API 35, comandos ADB e a hierarquia de acessibilidade para navegar da grade aos salvos. `RECORTE_RUN_MAESTRO=1` também executa o fluxo em Maestro 2.11.0 em um emulador conectado. No iOS, o app é aberto no Simulator nos estados de clipe, grade e conversa. Os PNGs e metadados ficam no run.
+O push em `experiment/recorte` aciona os dois adaptadores. O Android usa API 35, ADB e toques no WebView via DevTools para navegar da grade aos salvos. `RECORTE_RUN_MAESTRO=1` também executa o fluxo em Maestro 2.11.0 em um emulador conectado. No iOS, o app é aberto no Simulator nos estados de clipe, grade e conversa. Os PNGs e metadados ficam no run.
