@@ -50,9 +50,10 @@ def ios_devices():
     # A cold CoreSimulator service can spend minutes mounting bundled runtimes.
     data = json.loads(output(["xcrun", "simctl", "list", "devices", "available", "-j"], timeout=240))
     for runtime, devices in data["devices"].items():
-        if ".iOS-" in runtime:
+        version = re.search(r"\.iOS-(\d+(?:-\d+)*)", runtime)
+        if version:
             for device in devices:
-                yield runtime.split(".iOS-", 1)[1].replace("-", "."), device
+                yield version[1].replace("-", "."), device
 
 
 def boot_ios(args):
