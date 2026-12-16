@@ -44,8 +44,6 @@ jobs:
       run:
         shell: bash
         working-directory: experiments/ebac-backend-java
-    env:
-      PG_CONTAINER: ${{ job.services.postgres.id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -55,6 +53,8 @@ jobs:
           distribution: microsoft
           java-version: '17'
       - name: Executar validações
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
         run: bash ci/validar.sh
       - name: Publicar evidências de execução
         if: always()

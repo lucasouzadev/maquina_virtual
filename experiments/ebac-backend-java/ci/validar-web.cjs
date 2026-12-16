@@ -41,7 +41,7 @@ async function main() {
       await page.getByRole('button', { name: 'Cadastrar' }).click();
       await page.getByText(mensagem, { exact: true }).waitFor();
     }
-    await page.reload();
+    await page.goto(jsf);
     assert.equal(await page.getByRole('cell', { name: 'teste@example.test', exact: true }).count(), 1);
     await page.screenshot({ path: 'evidencias/38-jsf.png', fullPage: true });
     console.log('PASS M38 cadastro, leitura após recarregar e validação de e-mail duplicado');

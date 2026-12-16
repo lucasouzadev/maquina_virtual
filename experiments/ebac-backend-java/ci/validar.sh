@@ -22,6 +22,9 @@ for module in 23-junit-streams 24-dao-service-tdd 25-dao-generico 30-jdbc-campos
   mvn -B -ntp -f "$module/pom.xml" test | tee "evidencias/${module:0:2}-maven.txt"
 done
 
+DB_URL=jdbc:postgresql://127.0.0.1:5432/jdbc30 \
+  mvn -B -ntp -f 30-jdbc-campos-estoque/pom.xml test | tee evidencias/30-postgresql.txt
+
 module=29-jdbc-clientes-produtos
 mvn -B -ntp -f "$module/pom.xml" package dependency:copy-dependencies
 javac -cp "$module/target/classes" -d "$RUNNER_TEMP" ci/ValidarJdbc.java
