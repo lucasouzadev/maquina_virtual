@@ -22,7 +22,7 @@ done
 grep -Eq '^[[:space:]]*t[[:space:]]*$' evidencias/27-sql.txt
 grep -Eq '^[[:space:]]*1[[:space:]]*\| Ana[[:space:]]*\| 119\.90[[:space:]]*$' evidencias/28-sql.txt
 
-for module in 23-junit-streams 24-dao-service-tdd 25-dao-generico 30-jdbc-campos-estoque; do
+for module in 23-junit-streams 24-dao-service-tdd 25-dao-generico 30-jdbc-campos-estoque 35-projeto-4-jpa; do
   mvn -B -ntp -f "$module/pom.xml" test | tee "evidencias/${module:0:2}-maven.txt"
 done
 

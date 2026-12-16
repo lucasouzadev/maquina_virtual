@@ -57,12 +57,14 @@ class VendasJpaTest {
             var aberta = vendas.buscar(venda).orElseThrow();
             assertEquals(Venda.Status.INICIADA, aberta.getStatus());
             assertEquals(new BigDecimal("39.80"), aberta.getTotal());
-            assertEquals(5, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+            var cadastroAntesDaBaixa = produtos.buscar(dados.produto()).orElseThrow();
+            assertEquals(5, cadastroAntesDaBaixa.getEstoque());
 
             vendas.finalizar(venda);
             assertEquals(Venda.Status.CONCLUIDA, vendas.buscar(venda).orElseThrow().getStatus());
             assertThrows(IllegalStateException.class, () -> vendas.finalizar(venda));
-            assertEquals(3, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+            cadastroAntesDaBaixa.atualizarDados("Caderno atualizado", new BigDecimal("20.90"));
+            assertEquals(3, produtos.atualizar(cadastroAntesDaBaixa).getEstoque());
 
             long outra = vendas.iniciar(dados.cliente(), Map.of(dados.produto(), 1));
             vendas.cancelar(outra);

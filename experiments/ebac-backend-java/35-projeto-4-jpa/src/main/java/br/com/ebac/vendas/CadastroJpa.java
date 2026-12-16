@@ -2,25 +2,34 @@ package br.com.ebac.vendas;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 public final class CadastroJpa<T> {
     private final EntityManagerFactory banco;
     private final Class<T> tipo;
+    private final Function<T, Long> obterId;
+    private final BiConsumer<T, T> aplicarDados;
 
-    private CadastroJpa(EntityManagerFactory banco, Class<T> tipo) {
+    private CadastroJpa(EntityManagerFactory banco, Class<T> tipo, Function<T, Long> obterId,
+            BiConsumer<T, T> aplicarDados) {
         this.banco = banco;
         this.tipo = tipo;
+        this.obterId = obterId;
+        this.aplicarDados = aplicarDados;
     }
 
     public static CadastroJpa<Cliente> clientes(EntityManagerFactory banco) {
-        return new CadastroJpa<>(banco, Cliente.class);
+        return new CadastroJpa<>(banco, Cliente.class, Cliente::getId,
+                (atual, dados) -> atual.atualizarDados(dados.getNome(), dados.getEmail()));
     }
 
     public static CadastroJpa<Produto> produtos(EntityManagerFactory banco) {
-        return new CadastroJpa<>(banco, Produto.class);
+        return new CadastroJpa<>(banco, Produto.class, Produto::getId,
+                (atual, dados) -> atual.atualizarDados(dados.getNome(), dados.getPreco()));
     }
 
     public T cadastrar(T entidade) {
@@ -31,7 +40,18 @@ public final class CadastroJpa<T> {
     }
 
     public T atualizar(T entidade) {
-        return transacionar(banco, sessao -> sessao.merge(entidade));
+        Long id = obterId.apply(entidade);
+        if (id == null) {
+            throw new IllegalArgumentException("ID obrigatório");
+        }
+        return transacionar(banco, sessao -> {
+            T atual = sessao.find(tipo, id, LockModeType.PESSIMISTIC_WRITE);
+            if (atual == null) {
+                throw new IllegalArgumentException("Cadastro não encontrado");
+            }
+            aplicarDados.accept(atual, entidade);
+            return atual;
+        });
     }
 
     public Optional<T> buscar(long id) {

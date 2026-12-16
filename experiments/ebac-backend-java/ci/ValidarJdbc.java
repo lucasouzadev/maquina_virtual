@@ -24,7 +24,7 @@ class ValidarJdbc {
         exigir(clientes.excluir(ana.id()) && clientes.buscar(ana.id()).isEmpty()
                 && clientes.buscarTodos().isEmpty(), "Cliente excluido");
 
-        var produtos = new ProdutoDAO();
+        IProdutoDAO produtos = new ProdutoDAO();
         var livro = produtos.cadastrar(new Produto("Livro", new BigDecimal("18.90")));
         var livroAtualizado = new Produto(livro.id(), "Livro de Java", new BigDecimal("21.90"));
         exigir(produtos.atualizar(livroAtualizado), "Produto atualizado");
