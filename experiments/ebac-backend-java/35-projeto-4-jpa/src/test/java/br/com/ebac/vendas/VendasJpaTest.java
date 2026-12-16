@@ -20,7 +20,70 @@ class VendasJpaTest {
                 assertEquals(1, venda.getItens().size());
                 assertEquals(new BigDecimal("39.80"), venda.getTotal());
                 assertEquals(3, produto.getEstoque());
+                assertEquals(Venda.Status.CONCLUIDA, venda.getStatus());
             }
+        }
+    }
+
+    @Test
+    void cadastraAtualizaConsultaListaEExcluiEntidadesViaJpa() {
+        try (var banco = abrirBanco()) {
+            var clientes = CadastroJpa.clientes(banco);
+            var produtos = CadastroJpa.produtos(banco);
+            var cliente = clientes.cadastrar(new Cliente("Ana", "cadastro-" + java.util.UUID.randomUUID() + "@example.test"));
+            var produto = produtos.cadastrar(new Produto("Caderno", new BigDecimal("19.90"), 5));
+            cliente.atualizarDados("Ana Lima", cliente.getEmail());
+            produto.atualizarDados("Caderno revisado", new BigDecimal("21.90"));
+            clientes.atualizar(cliente);
+            produtos.atualizar(produto);
+            assertEquals("Ana Lima", clientes.buscar(cliente.getId()).orElseThrow().getNome());
+            assertEquals("Caderno revisado", produtos.buscar(produto.getId()).orElseThrow().getNome());
+            assertTrue(clientes.buscarTodos().stream().anyMatch(x -> x.getId().equals(cliente.getId())));
+            assertTrue(produtos.buscarTodos().stream().anyMatch(x -> x.getId().equals(produto.getId())));
+            assertTrue(clientes.excluir(cliente.getId()));
+            assertTrue(produtos.excluir(produto.getId()));
+            assertTrue(clientes.buscar(cliente.getId()).isEmpty());
+            assertTrue(produtos.buscar(produto.getId()).isEmpty());
+        }
+    }
+
+    @Test
+    void concluiOuCancelaVendaSemBaixarEstoqueDuasVezes() {
+        try (var banco = abrirBanco()) {
+            Dados dados = cadastrar(banco);
+            var vendas = new Vendas(banco);
+            var produtos = CadastroJpa.produtos(banco);
+            long venda = vendas.iniciar(dados.cliente(), Map.of(dados.produto(), 2));
+            var aberta = vendas.buscar(venda).orElseThrow();
+            assertEquals(Venda.Status.INICIADA, aberta.getStatus());
+            assertEquals(new BigDecimal("39.80"), aberta.getTotal());
+            assertEquals(5, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+
+            vendas.finalizar(venda);
+            assertEquals(Venda.Status.CONCLUIDA, vendas.buscar(venda).orElseThrow().getStatus());
+            assertThrows(IllegalStateException.class, () -> vendas.finalizar(venda));
+            assertEquals(3, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+
+            long outra = vendas.iniciar(dados.cliente(), Map.of(dados.produto(), 1));
+            vendas.cancelar(outra);
+            assertEquals(Venda.Status.CANCELADA, vendas.buscar(outra).orElseThrow().getStatus());
+            assertThrows(IllegalStateException.class, () -> vendas.finalizar(outra));
+            assertEquals(3, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+            assertTrue(vendas.buscar(Long.MAX_VALUE).isEmpty());
+        }
+    }
+
+    @Test
+    void finalizacaoComSaldoInsuficienteReverteBaixaERetomaVendaIniciada() {
+        try (var banco = abrirBanco()) {
+            Dados dados = cadastrar(banco);
+            var vendas = new Vendas(banco);
+            var produtos = CadastroJpa.produtos(banco);
+            long id = vendas.iniciar(dados.cliente(), Map.of(dados.produto(), 2, dados.outroProduto(), 2));
+            assertThrows(IllegalArgumentException.class, () -> vendas.finalizar(id));
+            assertEquals(Venda.Status.INICIADA, vendas.buscar(id).orElseThrow().getStatus());
+            assertEquals(5, produtos.buscar(dados.produto()).orElseThrow().getEstoque());
+            assertEquals(1, produtos.buscar(dados.outroProduto()).orElseThrow().getEstoque());
         }
     }
 

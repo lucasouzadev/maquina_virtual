@@ -3,6 +3,7 @@ import org.junit.jupiter.api.*;
 import java.sql.*;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 class JdbcCamposEstoqueTest {
@@ -13,6 +14,7 @@ class JdbcCamposEstoqueTest {
  private final String senha = h2 ? "" : System.getenv().getOrDefault("DB_PASSWORD", "");
  private boolean schemaCriado;
  private ClienteDAO clientes;private ProdutoDAO produtos;private EstoqueDAO estoque;
+ private VendaDAO vendas;
  @BeforeEach
  void preparar() throws Exception {
     try (var conexao = DriverManager.getConnection(url, usuario, senha);
@@ -32,6 +34,7 @@ class JdbcCamposEstoqueTest {
     clientes = new ClienteDAO(this::conectar);
     produtos = new ProdutoDAO(this::conectar);
     estoque = new EstoqueDAO(this::conectar);
+    vendas = new VendaDAO(this::conectar);
  }
 
  @AfterEach
@@ -64,4 +67,44 @@ class JdbcCamposEstoqueTest {
  @Test void telefoneDeClientePersisteEmInsertEUpdate(){var salvo=clientes.cadastrar(new Cliente("Ana","ana@example.test","11911112222"));assertEquals("11911112222",clientes.buscar(salvo.id()).orElseThrow().telefone());assertTrue(clientes.atualizar(new Cliente(salvo.id(),"Ana","ana@example.test","11933334444")));assertEquals("11933334444",clientes.buscar(salvo.id()).orElseThrow().telefone());}
  @Test void descricaoDeProdutoPersisteNoBanco(){var salvo=produtos.cadastrar(new Produto("Livro",new BigDecimal("20.00"),"Edição inicial"),3);assertEquals("Edição inicial",produtos.buscar(salvo.id()).orElseThrow().descricao());assertTrue(produtos.atualizar(new Produto(salvo.id(),"Livro",new BigDecimal("22.00"),"Edição revisada")));assertEquals("Edição revisada",produtos.buscar(salvo.id()).orElseThrow().descricao());}
  @Test void entradaInicialEBaixaMantemSaldoNaoNegativo(){var p=produtos.cadastrar(new Produto("Caneta",new BigDecimal("2.00"),"Azul"),5);assertEquals(5,estoque.consultar(p.id()));assertTrue(estoque.baixar(p.id(),3));assertEquals(2,estoque.consultar(p.id()));assertFalse(estoque.baixar(p.id(),3));assertEquals(2,estoque.consultar(p.id()));}
+
+ @Test
+ void vendaGuardaPrecoEBaixaEstoqueEmUmaTransacao() throws SQLException {
+    var cliente = clientes.cadastrar(new Cliente("Ana", "ana@example.test", "11911112222"));
+    var produto = produtos.cadastrar(new Produto("Caderno", new BigDecimal("19.90"), "Azul"), 4);
+    estoque.registrarEntrada(produto.id(), 1);
+    long venda = vendas.registrar(cliente.id(), Map.of(produto.id(), 2));
+    produtos.atualizar(new Produto(produto.id(), produto.nome(), new BigDecimal("21.90"), produto.descricao()));
+    assertEquals(3, estoque.consultar(produto.id()));
+    try (var conexao = conectar();
+         var comando = conexao.prepareStatement("""
+                 SELECT v.cliente_id, i.quantidade, i.preco_unitario
+                 FROM venda v JOIN item_venda i ON i.venda_id=v.id WHERE v.id=?
+                 """)) {
+        comando.setLong(1, venda);
+        try (var resultado = comando.executeQuery()) {
+            assertTrue(resultado.next());
+            assertEquals(cliente.id().longValue(), resultado.getLong("cliente_id"));
+            assertEquals(2, resultado.getInt("quantidade"));
+            assertEquals(new BigDecimal("19.90"), resultado.getBigDecimal("preco_unitario"));
+            assertFalse(resultado.next());
+        }
+    }
+ }
+
+ @Test
+ void falhaEmUmItemReverteTodaAVenda() throws SQLException {
+    var cliente = clientes.cadastrar(new Cliente("Ana", "ana@example.test", "11911112222"));
+    var caderno = produtos.cadastrar(new Produto("Caderno", new BigDecimal("19.90"), "Azul"), 5);
+    var caneta = produtos.cadastrar(new Produto("Caneta", new BigDecimal("2.00"), "Preta"), 1);
+    assertThrows(IllegalArgumentException.class,
+            () -> vendas.registrar(cliente.id(), Map.of(caderno.id(), 2, caneta.id(), 2)));
+    assertEquals(5, estoque.consultar(caderno.id()));
+    assertEquals(1, estoque.consultar(caneta.id()));
+    try (var conexao = conectar(); var comando = conexao.createStatement();
+         var resultado = comando.executeQuery("SELECT COUNT(*) FROM venda")) {
+        assertTrue(resultado.next());
+        assertEquals(0, resultado.getInt(1));
+    }
+ }
 }

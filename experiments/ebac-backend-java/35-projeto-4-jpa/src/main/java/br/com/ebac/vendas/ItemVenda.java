@@ -36,4 +36,16 @@ public class ItemVenda {
     public BigDecimal getSubtotal() {
         return precoUnitario.multiply(BigDecimal.valueOf(quantidade));
     }
+
+    long getProdutoId() {
+        return produto.getId();
+    }
+
+    Produto getProduto() {
+        return produto;
+    }
+
+    int getQuantidade() {
+        return quantidade;
+    }
 }

@@ -22,12 +22,19 @@ public class Produto {
     protected Produto() {}
 
     public Produto(String nome, BigDecimal preco, int estoque) {
-        if (preco == null || preco.signum() < 0 || preco.stripTrailingZeros().scale() > 2 || estoque < 0) {
-            throw new IllegalArgumentException("Preço ou estoque inválido");
+        if (estoque < 0) {
+            throw new IllegalArgumentException("Estoque inválido");
+        }
+        atualizarDados(nome, preco);
+        this.estoque = estoque;
+    }
+
+    public void atualizarDados(String nome, BigDecimal preco) {
+        if (preco == null || preco.signum() < 0 || preco.stripTrailingZeros().scale() > 2) {
+            throw new IllegalArgumentException("Preço inválido");
         }
         this.nome = nome;
         this.preco = preco.setScale(2);
-        this.estoque = estoque;
     }
 
     public void baixarEstoque(int quantidade) {
@@ -38,6 +45,7 @@ public class Produto {
     }
 
     public Long getId() { return id; }
+    public String getNome() { return nome; }
     public BigDecimal getPreco() { return preco; }
     public int getEstoque() { return estoque; }
 }

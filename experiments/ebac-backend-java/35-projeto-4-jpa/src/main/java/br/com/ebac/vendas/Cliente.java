@@ -18,6 +18,10 @@ public class Cliente {
     protected Cliente() {}
 
     public Cliente(String nome, String email) {
+        atualizarDados(nome, email);
+    }
+
+    public void atualizarDados(String nome, String email) {
         this.nome = nome;
         this.email = email;
     }
