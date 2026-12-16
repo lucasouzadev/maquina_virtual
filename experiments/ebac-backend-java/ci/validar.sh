@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+mvn() {
+  command mvn --settings "$PWD/ci/maven-settings.xml" "$@"
+}
+
 mkdir -p evidencias
 { java --version; javac --version; mvn --version; } | tee evidencias/03-jdk.txt
 export DB_USER=ebac DB_PASSWORD=ebac_ci
