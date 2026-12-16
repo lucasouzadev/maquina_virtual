@@ -1,0 +1,8 @@
+package br.com.ebac.modulo30;
+import java.sql.*;import java.util.Objects;
+public class EstoqueDAO {
+ private final ConexaoFactory conexoes;public EstoqueDAO(){this(Conexao::abrir);}public EstoqueDAO(ConexaoFactory conexoes){this.conexoes=Objects.requireNonNull(conexoes);}
+ public void registrarEntrada(long produtoId,int quantidade){if(quantidade<=0)throw new IllegalArgumentException("A entrada deve ser positiva");try(Connection c=conexoes.abrir()){c.setAutoCommit(false);try(PreparedStatement p=c.prepareStatement("INSERT INTO estoque(produto_id,quantidade) VALUES(?,?) ON CONFLICT(produto_id) DO UPDATE SET quantidade=estoque.quantidade+EXCLUDED.quantidade")){p.setLong(1,produtoId);p.setInt(2,quantidade);p.executeUpdate();c.commit();}catch(SQLException e){c.rollback();throw e;}}catch(SQLException e){throw new IllegalStateException("Registrar entrada falhou",e);}}
+ public boolean baixar(long produtoId,int quantidade){if(quantidade<=0)throw new IllegalArgumentException("A baixa deve ser positiva");try(Connection c=conexoes.abrir();PreparedStatement p=c.prepareStatement("UPDATE estoque SET quantidade=quantidade-? WHERE produto_id=? AND quantidade>=?")){p.setInt(1,quantidade);p.setLong(2,produtoId);p.setInt(3,quantidade);return p.executeUpdate()==1;}catch(SQLException e){throw new IllegalStateException("Baixar estoque falhou",e);}}
+ public int consultar(long produtoId){try(Connection c=conexoes.abrir();PreparedStatement p=c.prepareStatement("SELECT quantidade FROM estoque WHERE produto_id=?")){p.setLong(1,produtoId);try(ResultSet r=p.executeQuery()){return r.next()?r.getInt(1):0;}}catch(SQLException e){throw new IllegalStateException("Consultar estoque falhou",e);}}
+}

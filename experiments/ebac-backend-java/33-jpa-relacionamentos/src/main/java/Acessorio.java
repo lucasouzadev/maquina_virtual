@@ -1,0 +1,1 @@
+import jakarta.persistence.*; @Entity public class Acessorio {@Id @GeneratedValue private Long id; @Column(nullable=false) private String nome; protected Acessorio(){} public Acessorio(String n){nome=n;} public String getNome(){return nome;}}

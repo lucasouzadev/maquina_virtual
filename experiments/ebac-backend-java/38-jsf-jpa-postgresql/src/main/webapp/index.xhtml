@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" lang="pt-BR">
+<h:head>
+    <title>Cadastro de clientes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <style>
+        body { margin: 2rem auto; padding: 0 1rem; max-width: 44rem; font: 1rem system-ui, sans-serif; }
+        label { font-weight: 600; }
+        input { margin: 0.35rem 0 1rem; padding: 0.45rem; font: inherit; max-width: 100%; box-sizing: border-box; }
+        table { border-collapse: collapse; width: 100%; overflow-wrap: anywhere; }
+        th, td { text-align: left; border-bottom: 1px solid #ccc; padding: 0.5rem; }
+    </style>
+</h:head>
+<h:body>
+    <main>
+        <h1>Cadastro de clientes</h1>
+        <h:form id="cadastro">
+            <h:outputLabel for="nome" value="Nome"/><br/>
+            <h:inputText id="nome" value="#{clienteController.nome}" maxlength="120"
+                         required="true" requiredMessage="Informe o nome."/><br/>
+            <h:outputLabel for="email" value="E-mail"/><br/>
+            <h:inputText id="email" value="#{clienteController.email}" maxlength="180"
+                         required="true" requiredMessage="Informe o e-mail."/><br/>
+            <h:commandButton value="Cadastrar" action="#{clienteController.cadastrar}"/>
+            <h:messages/>
+        </h:form>
+
+        <h2>Clientes cadastrados</h2>
+        <h:outputText value="Nenhum cliente cadastrado." rendered="#{empty clienteController.clientes}"/>
+        <h:dataTable value="#{clienteController.clientes}" var="cliente"
+                     rendered="#{not empty clienteController.clientes}"
+                     xmlns:f="jakarta.faces.core">
+            <h:column>
+                <f:facet name="header">Nome</f:facet>
+                <h:outputText value="#{cliente.nome}"/>
+            </h:column>
+            <h:column>
+                <f:facet name="header">E-mail</f:facet>
+                <h:outputText value="#{cliente.email}"/>
+            </h:column>
+        </h:dataTable>
+    </main>
+</h:body>
+</html>

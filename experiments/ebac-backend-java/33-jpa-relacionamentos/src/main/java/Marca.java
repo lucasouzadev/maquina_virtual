@@ -1,0 +1,1 @@
+import jakarta.persistence.*; @Entity public class Marca {@Id @GeneratedValue private Long id; @Column(nullable=false) private String nome; protected Marca(){} public Marca(String n){nome=n;} public String getNome(){return nome;}}
