@@ -1,0 +1,118 @@
+name: Valida as correções da EBAC
+on:
+  push:
+    branches: [valida-correcoes-ebac-14-27-28-30]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  exercicios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: vendas_online_2
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: teste-ebac
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd 'pg_isready -U postgres -d vendas_online_2'
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: teste-ebac
+      PGDATABASE: vendas_online_2
+      JDBC_URL: jdbc:postgresql://127.0.0.1:5432/vendas_online_2
+      JDBC_USER: postgres
+      JDBC_PASSWORD: teste-ebac
+    steps:
+      - name: Obter a branch dos exercícios
+        uses: actions/checkout@v4
+        with:
+          repository: lucasouzadev/ebac-backend-java
+          ref: corrige-entregas-14-27-28-30
+          persist-credentials: false
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Exercitar a interface Swing do módulo 14
+        run: |
+          pasta=14-projeto-1-cadastro-clientes/src/main/java/br/com/ebac/projeto1
+          javac -encoding UTF-8 -d "$RUNNER_TEMP/swing" "$pasta"/*.java
+          cat > "$RUNNER_TEMP/VerificaCadastro.java" <<'JAVA'
+          package br.com.ebac.projeto1;
+          import java.awt.*;
+          import java.util.*;
+          import javax.swing.*;
+          public class VerificaCadastro {
+              public static void main(String[] args) throws Exception {
+                  SwingUtilities.invokeAndWait(() -> {
+                      var janela = new TelaCadastroClientes(new CadastroClientes());
+                      janela.setVisible(true);
+                      try {
+                          var campos = componentes(janela, JTextField.class);
+                          var botoes = componentes(janela, JButton.class);
+                          var tabela = componentes(janela, JTable.class).get(0);
+                          campos.get(0).setText("10000000001");
+                          campos.get(1).setText("Ana");
+                          campos.get(2).setText("ana@example.com");
+                          clicar(botoes, "Cadastrar");
+                          clicar(botoes, "Cadastrar");
+                          exigir(tabela.getRowCount() == 1);
+                          clicar(botoes, "Limpar");
+                          campos.get(0).setText("10000000001");
+                          clicar(botoes, "Buscar");
+                          exigir(campos.get(1).getText().equals("Ana"));
+                          campos.get(1).setText("Ana Silva");
+                          clicar(botoes, "Atualizar");
+                          exigir(tabela.getValueAt(0, 1).equals("Ana Silva"));
+                          clicar(botoes, "Excluir");
+                          exigir(tabela.getRowCount() == 0);
+                      } finally {
+                          janela.dispose();
+                      }
+                  });
+                  System.out.println("Swing: cadastro, CPF duplicado, busca, atualização e exclusão conferidos.");
+              }
+              private static <T> java.util.List<T> componentes(Container pai, Class<T> tipo) {
+                  java.util.List<T> resultado = new ArrayList<>();
+                  for (Component filho : pai.getComponents()) {
+                      if (tipo.isInstance(filho)) resultado.add(tipo.cast(filho));
+                      if (filho instanceof Container painel) resultado.addAll(componentes(painel, tipo));
+                  }
+                  return resultado;
+              }
+              private static void clicar(java.util.List<JButton> botoes, String texto) {
+                  botoes.stream().filter(botao -> texto.equals(botao.getText())).findFirst().orElseThrow().doClick();
+              }
+              private static void exigir(boolean ok) {
+                  if (!ok) throw new AssertionError("A operação Swing não produziu o resultado esperado");
+              }
+          }
+          JAVA
+          javac -encoding UTF-8 -cp "$RUNNER_TEMP/swing" -d "$RUNNER_TEMP/swing" "$RUNNER_TEMP/VerificaCadastro.java"
+          xvfb-run -a java -cp "$RUNNER_TEMP/swing" br.com.ebac.projeto1.VerificaCadastro
+      - name: Executar os comandos dos módulos 27 e 28
+        run: |
+          psql -X -a -v ON_ERROR_STOP=1 -f 27-ddl-dml-produto/produto.sql | tee "$RUNNER_TEMP/27-sql.txt"
+          grep -Eq '^[[:space:]]+t[[:space:]]*$' "$RUNNER_TEMP/27-sql.txt"
+          psql -X -a -v ON_ERROR_STOP=1 -f 28-relacionamento-vendas/schema.sql | tee "$RUNNER_TEMP/28-sql.txt"
+          grep -F '119.90' "$RUNNER_TEMP/28-sql.txt"
+      - name: Executar a suíte JDBC do módulo 30
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f 30-jdbc-campos-estoque/ExemploVendasMod30/exemplos.sql
+          mvn -B -ntp -f 30-jdbc-campos-estoque/pom.xml test
