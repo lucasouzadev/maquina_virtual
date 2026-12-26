@@ -14,28 +14,14 @@ jobs:
     defaults:
       run:
         shell: bash
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: vendas_online_2
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: teste-ebac
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd 'pg_isready -U postgres -d vendas_online_2'
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 15
     env:
       PGHOST: 127.0.0.1
       PGPORT: 5432
-      PGUSER: postgres
+      PGUSER: ebac_ci
       PGPASSWORD: teste-ebac
       PGDATABASE: vendas_online_2
       JDBC_URL: jdbc:postgresql://127.0.0.1:5432/vendas_online_2
-      JDBC_USER: postgres
+      JDBC_USER: ebac_ci
       JDBC_PASSWORD: teste-ebac
     steps:
       - name: Obter a branch dos exercícios
@@ -106,6 +92,16 @@ jobs:
           JAVA
           javac -encoding UTF-8 -cp "$RUNNER_TEMP/swing" -d "$RUNNER_TEMP/swing" "$RUNNER_TEMP/VerificaCadastro.java"
           xvfb-run -a java -cp "$RUNNER_TEMP/swing" br.com.ebac.projeto1.VerificaCadastro
+      - name: Iniciar o PostgreSQL do runner
+        run: |
+          if ! command -v pg_lsclusters >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+          fi
+          read -r versao cluster _ < <(pg_lsclusters --no-header | head -n 1)
+          sudo pg_ctlcluster "$versao" "$cluster" start || pg_isready
+          sudo -u postgres env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGPASSWORD psql -v ON_ERROR_STOP=1 -d postgres -c "CREATE ROLE ebac_ci LOGIN PASSWORD 'teste-ebac'"
+          sudo -u postgres env -u PGHOST -u PGPORT -u PGUSER -u PGDATABASE -u PGPASSWORD createdb -O ebac_ci vendas_online_2
       - name: Executar os comandos dos módulos 27 e 28
         run: |
           psql -X -a -v ON_ERROR_STOP=1 -f 27-ddl-dml-produto/produto.sql | tee "$RUNNER_TEMP/27-sql.txt"
