@@ -140,6 +140,7 @@ def criar_caixa():
 def item_simples():
     capturar("tesoura")
     confere(valor("nome-item"), "Tesoura")
+    tocar(t("nome-item"))  # abre o teclado, como quem vai corrigir o nome
     foto("registro-do-item")
     enviar("salvar-item")
     confere(texto(t("contador")), "1 de 4")
@@ -149,6 +150,7 @@ def item_complexo():
     capturar("cabos")
     confere(texto(t("aviso")), "Não reconheci")
     foto("nao-reconheceu")
+    tocar(t("nome-item"))
     enviar("salvar-item")
     confere(texto(t("contador")), "2 de 4")
 

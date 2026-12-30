@@ -153,6 +153,9 @@ dialog.captura-aberta h2{margin:4px 0 12px}
 dialog.registro .fim{flex-direction:column-reverse;align-items:stretch}dialog.registro #salvar{min-height:58px}dialog.registro #cancelar{background:none;color:var(--mut)}
 input.numero::-webkit-inner-spin-button{-webkit-appearance:none}input.numero{-moz-appearance:textfield;appearance:textfield}input.numero:focus-visible{outline:none;border-bottom-color:var(--k3)}
 dialog.registro .foto-cena{max-height:30vh}dialog.registro #previa{width:112px;height:112px;margin-top:-48px}dialog.registro .alerta{margin:8px 0 0;padding:7px 12px;font-size:14px}
+.junto{display:flex;justify-content:center;margin-top:20px}
+dialog.digitando #captura{display:none}
+dialog.digitando h2:focus,h2:focus{outline:none}
 </style>
 </head>
 <body>
@@ -167,7 +170,7 @@ dialog.registro .foto-cena{max-height:30vh}dialog.registro #previa{width:112px;h
 </nav>
 <input id="foto" data-testid="foto" type="file" accept="image/*" capture="environment" hidden>
 <dialog id="folha" aria-labelledby="folha-titulo">
-  <h2 id="folha-titulo"></h2>
+  <h2 id="folha-titulo" tabindex="-1" autofocus></h2>
   <div id="dados" hidden>
     <div id="captura" data-testid="captura"><div class="foto-cena" id="cena"><img id="fundo" alt="Foto tirada"></div><img id="previa" alt="Adesivo do item"><span class="pilula" id="etiqueta"></span></div>
     <p class="alerta" id="aviso" data-testid="aviso" role="status" hidden>Não reconheci este item. Digite o nome, se quiser.</p>
@@ -290,11 +293,11 @@ function desenhar(){
       <input id="comodo" data-testid="comodo" type="text" required maxlength="40" placeholder="Outro cômodo" value="${esc(passo.comodo)}">
       <div class="soltos"><button class="pri grandao" data-testid="continuar">Continuar</button></div></form>`
     :`<form id="nova"><h1 class="pergunta"><label for="limite">Quantos itens cabem?</label></h1>
-      <input id="limite" data-testid="limite" class="numero" type="number" min="1" max="999" inputmode="numeric" placeholder="∞">
+      <input id="limite" data-testid="limite" class="numero" type="number" min="1" max="999" inputmode="numeric" enterkeyhint="go" placeholder="∞">
       <p class="mut centrado2">Deixe em branco para não limitar.</p>
-      <div class="soltos"><button class="pri grandao" data-testid="criar-caixa">Abrir a câmera</button></div></form>`);
+      <div class="junto"><button class="pri grandao" data-testid="criar-caixa">Abrir a câmera</button></div></form>`);
   }else if(r==='busca'){
-    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" name="busca" aria-label="Buscar objeto" placeholder="Buscar objeto" autocomplete="off" enterkeyhint="search"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca">${XIS}</button></div>`;
+    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" name="search" autocorrect="off" spellcheck="false" aria-label="Buscar objeto" placeholder="Buscar objeto" autocomplete="off" enterkeyhint="search"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca">${XIS}</button></div>`;
     $('#q').oninput=buscar;$('#q').focus();buscar();
   }else if(r==='itens'){
     const l=todos();
@@ -357,7 +360,7 @@ function preencher(nome,local,gps,cx){
 }
 function marcar(){$('#marcar').textContent=salvo?'★ Nos salvos':'☆ Salvar nos favoritos';$('#marcar').setAttribute('aria-pressed',salvo)}
 function mostrar(){
-  folha.classList.add('captura-aberta');folha.classList.toggle('registro',!edit);
+  folha.classList.remove('digitando');folha.classList.add('captura-aberta');folha.classList.toggle('registro',!edit);
   $('#folha-titulo').textContent=edit?'Item':'Registrar';
   $('#salvar').textContent=edit?'Salvar':'Guardar e fotografar o próximo';$('#cancelar').textContent=edit?'Cancelar':'Refazer a foto';
   $('#dados').hidden=$('#salvar').hidden=false;marcar();
@@ -366,6 +369,7 @@ function mostrar(){
 function etiquetar(){$('#etiqueta').textContent=[$('#nome').value.trim()||'Sem nome',$('#local').value.trim(),dia(edit?edit.data:hoje())].filter(Boolean).join(' · ')}
 const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 $('#nome').oninput=$('#local').oninput=etiquetar;
+$('#nome').onfocus=$('#local').onfocus=()=>folha.classList.add('digitando');
 $('#foto').onchange=ev=>{
   const f=ev.target.files[0];if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
