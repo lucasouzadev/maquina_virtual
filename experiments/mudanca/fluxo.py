@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fluxo do protótipo num navegador de celular, via WebDriver (W3C), sem dependências."""
-import json, os, subprocess, sys, time, urllib.request
+import json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 plataforma, driver = sys.argv[1], sys.argv[2].rstrip("/")
@@ -53,6 +53,32 @@ def tocar(css):
     wd("POST", el + "/click", {})
 
 
+def toque_de_dedo(rotulo):
+    """Android: toque do sistema (adb) no botão visível, como um dedo, com o teclado aberto."""
+    time.sleep(2)
+    foto("antes-do-toque-de-dedo")
+    for _ in range(4):
+        subprocess.run(["adb", "shell", "uiautomator", "dump", "/data/local/tmp/ui.xml"], capture_output=True)
+        xml = subprocess.run(["adb", "shell", "cat", "/data/local/tmp/ui.xml"], capture_output=True, text=True).stdout
+        for no in re.findall(r"<node [^>]*>", xml):
+            if f'text="{rotulo}"' in no or f'content-desc="{rotulo}"' in no:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", re.search(r'bounds="([^"]+)"', no)[1]))
+                print("toque de dedo em", rotulo, (x1, y1, x2, y2))
+                subprocess.run(["adb", "shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)], check=True)
+                time.sleep(2)
+                return
+        time.sleep(2)
+    raise RuntimeError(f"BLOCKED: o Android não expôs o botão {rotulo} para o toque")
+
+
+def enviar(testid):
+    """Botão que se toca logo depois de digitar."""
+    if plataforma == "android" and lab:
+        toque_de_dedo(texto(t(testid)).strip())
+    else:
+        tocar(t(testid))
+
+
 def digitar(css, texto):
     wd("POST", achar(css) + "/value", {"text": texto})
 
@@ -99,10 +125,9 @@ def criar_caixa():
     tocar(t("nova-caixa"))
     digitar(t("comodo"), "Escritório")
     foto("nova-caixa-com-teclado")
-    tocar(t("continuar"))
+    enviar("continuar")
     digitar(t("limite"), "4")
-    time.sleep(2)  # o teclado termina de abrir antes do toque
-    tocar(t("criar-caixa"))
+    enviar("criar-caixa")
     confere(texto(t("contador")), "0 de 4")
     foto("camera")
 
@@ -111,7 +136,7 @@ def item_simples():
     capturar("tesoura")
     confere(valor("nome-item"), "Tesoura")
     foto("registro-do-item")
-    tocar(t("salvar-item"))
+    enviar("salvar-item")
     confere(texto(t("contador")), "1 de 4")
 
 
@@ -119,7 +144,7 @@ def item_complexo():
     capturar("cabos")
     confere(texto(t("aviso")), "Não reconheci")
     foto("nao-reconheceu")
-    tocar(t("salvar-item"))
+    enviar("salvar-item")
     confere(texto(t("contador")), "2 de 4")
 
 
