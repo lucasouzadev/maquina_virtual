@@ -294,7 +294,7 @@ function desenhar(){
       <p class="mut centrado2">Deixe em branco para não limitar.</p>
       <div class="soltos"><button class="pri grandao" data-testid="criar-caixa">Abrir a câmera</button></div></form>`);
   }else if(r==='busca'){
-    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" aria-label="Nome do item" placeholder="Buscar pelo nome" autocomplete="off"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca">${XIS}</button></div>`;
+    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" name="busca" aria-label="Buscar objeto" placeholder="Buscar objeto" autocomplete="off" enterkeyhint="search"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca">${XIS}</button></div>`;
     $('#q').oninput=buscar;$('#q').focus();buscar();
   }else if(r==='itens'){
     const l=todos();
@@ -399,6 +399,8 @@ $('#salvar').onclick=()=>{
   // no aparelho, o mesmo toque já reabre a câmera para o próximo item
   if(deAparelho)$('#foto').click();
 };
+$('#salvar').addEventListener('pointerdown',ev=>ev.preventDefault());
+for(const s of ['#nome','#local'])$(s).addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();$('#salvar').click()}});
 $('#marcar').onclick=()=>{salvo=!salvo;marcar()};
 $('#localizar').onclick=()=>{const i=guardar();if(i){folha.close();perto=false;ir('local-'+i.id)}};
 $('#apagar').onclick=()=>{
