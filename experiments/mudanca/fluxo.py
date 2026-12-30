@@ -43,7 +43,11 @@ def t(testid):
 
 
 def tocar(css):
-    wd("POST", achar(css) + "/click", {})
+    el = achar(css)
+    # Centraliza antes: o driver rola só até a borda, onde fica a barra fixa.
+    wd("POST", s + "/execute/sync", {"script": "arguments[0].scrollIntoView({block:'center'})",
+                                     "args": [{EL: el.rsplit("/", 1)[1]}]})
+    wd("POST", el + "/click", {})
 
 
 def digitar(css, texto):
