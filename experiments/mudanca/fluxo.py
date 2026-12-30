@@ -79,7 +79,7 @@ def toque_de_dedo(rotulo):
 def enviar(testid):
     """Botão que se toca logo depois de digitar."""
     if plataforma == "android" and lab:
-        toque_de_dedo(texto(t(testid)).strip())
+        toque_de_dedo(texto(t(testid)).strip() or wd("GET", achar(t(testid)) + "/attribute/aria-label"))
     else:
         tocar(t(testid))
 
@@ -182,7 +182,7 @@ def persiste():
 
 
 def inicio_e_comodos():
-    tocar(t("fechar-busca"))
+    enviar("fechar-busca")
     achar(t("caixa"))
     confere(str(js("return document.documentElement.scrollWidth > innerWidth")), "False")
     foto("inicio")
