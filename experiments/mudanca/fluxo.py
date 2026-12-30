@@ -83,7 +83,20 @@ def criar_caixa():
     digitar(t("comodo"), "Escritório")
     digitar(t("limite"), "4")
     foto("nova-caixa-com-teclado")
+    time.sleep(2)  # o teclado termina de abrir antes do toque
+    js("""window.__ev=[];for(const n of ['pointerdown','pointerup','click','submit','invalid'])
+      addEventListener(n,e=>__ev.push([n,(e.target.id||e.target.dataset?.testid||e.target.tagName),
+      Math.round(e.clientY||0),Math.round(visualViewport.height)].join(':')),true)""")
     tocar(t("criar-caixa"))
+    time.sleep(2)
+    if js("return location.hash") != "#caixa-3":
+        # Não esconde a falha: o 2º toque só serve para saber se o 1º se perdeu.
+        print("DIAG 1o toque sem efeito; eventos:", js("return __ev"))
+        foto("apos-primeiro-toque")
+        tocar(t("criar-caixa"))
+        time.sleep(2)
+        print("DIAG após 2o toque:", js("return location.hash"), js("return __ev"))
+        raise RuntimeError("o 1º toque em Criar e encher não criou a caixa")
     confere(texto(t("titulo-caixa")), "Caixa 3")
 
 
