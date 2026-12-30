@@ -74,14 +74,39 @@ dialog::backdrop{background:#000b}
 .fim{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--k3);outline-offset:2px}
+
+.papelao,.itens{border:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20130%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27c%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%237b522b%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a77a48%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27e%27%3E%3Cstop%20stop-color%3D%27%23c2945f%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%239b6f3f%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M5%208H95L97%20126H3z%27%20fill%3D%27%23b98c59%27/%3E%3Cpath%20d%3D%27M5%208H95L84%2023H16z%27%20fill%3D%27url%28%23c%29%27/%3E%3Cpath%20d%3D%27M5%208L16%2023L14%20113L3%20126z%27%20fill%3D%27url%28%23e%29%27/%3E%3Cpath%20d%3D%27M95%208L84%2023L86%20113L97%20126z%27%20fill%3D%27%23a57848%27/%3E%3Cpath%20d%3D%27M3%20126L14%20113H86L97%20126z%27%20fill%3D%27%23dcb17c%27/%3E%3Cpath%20d%3D%27M16%2023H84L86%20113H14z%27%20fill%3D%27%23cba06c%27/%3E%3Cpath%20d%3D%27M16%2023H84L84.3%2032H15.8z%27%20fill%3D%27%230003%27/%3E%3Cpath%20d%3D%27M50%2023V113M15%2068H85%27%20stroke%3D%27%239d7243%27%20stroke-width%3D%27.6%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M5%208L9%201H91L95%208z%27%20fill%3D%27%23d7ab74%27/%3E%3Cpath%20d%3D%27M5%208L1%2014L0%20118L3%20126z%27%20fill%3D%27%23c99a65%27/%3E%3Cpath%20d%3D%27M95%208L99%2014L100%20118L97%20126z%27%20fill%3D%27%23c99a65%27/%3E%3Cpath%20d%3D%27M3%20126H97L94%20129.5H6z%27%20fill%3D%27%238e6236%27/%3E%3Cpath%20d%3D%27M5%208H95L97%20126H3z%27%20fill%3D%27none%27%20stroke%3D%27%23e9c795%27%20stroke-width%3D%271.2%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:none}
+.papelao{aspect-ratio:10/13}
+.papelao img{width:44%}
+.papelao img:nth-child(1){left:12%;top:18%}.papelao img:nth-child(2){right:11%;top:25%}
+.papelao img:nth-child(3){left:14%;bottom:14%}.papelao img:nth-child(4){right:13%;bottom:13%}
+.achado .papelao{aspect-ratio:10/12;border-radius:0}
+.itens{padding:72px 17% 60px 17%;min-height:340px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+img.adesivo{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 7px 5px #0008)}
+.pilula{background:#3a3a3f99;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-shadow:0 1px 2px #000a}
+.caixa .pilula{margin-top:-22px}
+h1{font-weight:800}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px}.titulo h2{margin:0}
+.titulo button{background:none;color:var(--mut);padding:8px 4px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filtros [aria-pressed=true]{background:var(--txt);color:#111}
+.barra svg.cheio{fill:currentColor;stroke:none}
+.lixo{display:flex;justify-content:flex-end;max-width:420px;margin:0 auto}
+.lixo button{color:#ff5a52;min-width:48px;height:48px;background:#1d1d20;display:flex;align-items:center;gap:6px;justify-content:center}
+dialog.captura-aberta{width:min(440px,100%);max-width:100%;height:100%;max-height:100%;border-radius:0;background:var(--bg)}
+.foto-cena{aspect-ratio:4/5;max-height:44vh;margin:0 auto;border-radius:28px;overflow:hidden;background:repeating-linear-gradient(92deg,#0000 0 26px,#0002 26px 28px),linear-gradient(160deg,#8d735b,#4c3b2d);display:grid;place-items:center}
+.foto-cena img{width:64%;height:64%;object-fit:contain;transform:rotate(9deg);opacity:.92}
+.foto-cena.propria img{width:100%;height:100%;object-fit:cover;transform:none;opacity:1}
+#previa{width:150px;height:150px;position:relative;margin:-64px auto 4px;transform:rotate(-8deg)}
+#captura{text-align:center}
 </style>
 </head>
 <body>
 <main id="tela"></main>
 <nav class="barra">
   <span class="pilha">
-    <button data-testid="inicio" data-ir="" aria-label="Caixas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1H5a1 1 0 01-1-1zM9 16h6"/></svg></button>
-    <button data-testid="nova-caixa" data-ir="nova" aria-label="Nova caixa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+    <button data-testid="inicio" data-ir="" aria-label="Caixas"><svg class="ic cheio" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8zM9 16v2h6v-2z" fill-rule="evenodd"/></svg></button>
+    <button data-testid="nova-caixa" data-ir="nova" aria-label="Nova caixa"><svg class="ic cheio" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.3 5h2.6v3.7H17v2.6h-3.7V17h-2.6v-3.7H7v-2.6h3.7z"/></svg></button>
   </span>
   <button class="redondo" data-testid="buscar" data-ir="busca" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
 </nav>
@@ -94,7 +119,7 @@ dialog::backdrop{background:#000b}
     <div class="exemplos" id="exemplos"></div>
   </div>
   <div id="dados" hidden>
-    <img id="previa" alt="Foto do item">
+    <div id="captura" data-testid="captura"><div class="foto-cena" id="cena"><img id="fundo" alt="Foto tirada"></div><img id="previa" alt="Adesivo do item"><span class="pilula" id="etiqueta"></span></div>
     <p class="alerta" id="aviso" data-testid="aviso" role="status" hidden>Não reconheci este item. Digite o nome, se quiser.</p>
     <label for="nome">Nome (opcional)</label>
     <input id="nome" data-testid="nome-item" type="text" maxlength="60" autocomplete="off">
@@ -112,13 +137,14 @@ const ETAPAS=['Montando','Fechada','No caminhão','Desempacotada'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uri=(v,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}">${d}</svg>`);
-const obj=d=>uri('0 0 100 100',`<g stroke-linecap="round" stroke-linejoin="round">${d}</g>`);
+const luz='<linearGradient id="l" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-opacity=".35"/></linearGradient>';
+const obj=d=>uri('0 0 100 100',`<defs>${luz}</defs><g stroke-linecap="round" stroke-linejoin="round">${d}</g>`);
 // Desenhos próprios. "nome" vazio = item que o reconhecimento simulado não identifica.
 const EX={
  tesoura:{nome:'Tesoura',img:obj('<path d="M34 64L72 10l5 7-33 52z" fill="#cfd6de"/><path d="M66 64L28 10l-5 7 33 52z" fill="#eef2f6"/><circle cx="29" cy="76" r="13" fill="none" stroke="#e0453c" stroke-width="9"/><circle cx="71" cy="76" r="13" fill="none" stroke="#e0453c" stroke-width="9"/><circle cx="50" cy="44" r="4" fill="#555"/>')},
- furadeira:{nome:'Furadeira',img:obj('<path d="M4 36h16v6H4z" fill="#aab"/><path d="M18 31h12v16H18z" fill="#33363d"/><path d="M28 22h48q14 0 14 17t-14 17H28z" fill="#f59b16"/><path d="M50 54h24l-7 30H46z" fill="#2b2d33"/><path d="M40 80h32v14H40z" fill="#f59b16"/><path d="M40 32h30" stroke="#8a5206" stroke-width="4"/>')},
- controle:{nome:'Controle',img:obj('<path d="M28 30h44c20 0 26 46 14 48-8 1-14-16-22-16H36c-8 0-14 17-22 16C2 76 8 30 28 30z" fill="#3a3f4b"/><path d="M26 46h16M34 38v16" stroke="#e8e8ee" stroke-width="5"/><circle cx="68" cy="41" r="4" fill="#4cc3ff"/><circle cx="76" cy="50" r="4" fill="#ff6b6b"/>')},
- panela:{nome:'Panela',img:obj('<path d="M8 46h14v9H8zM78 46h14v9H78z" fill="#222"/><path d="M20 44h60v30q0 12-12 12H32q-12 0-12-12z" fill="#2f9c74"/><path d="M18 36h64v9H18z" fill="#bfe6d8"/><path d="M42 27h16v9H42z" fill="#222"/>')},
+ furadeira:{nome:'Furadeira',img:obj('<path d="M4 36h16v6H4z" fill="#aab"/><path d="M18 31h12v16H18z" fill="#33363d"/><path d="M28 22h48q14 0 14 17t-14 17H28z" fill="#f59b16"/><path d="M28 22h48q14 0 14 17t-14 17H28z" fill="url(#l)"/><path d="M50 54h24l-7 30H46z" fill="#2b2d33"/><path d="M40 80h32v14H40z" fill="#f59b16"/><path d="M40 32h30" stroke="#8a5206" stroke-width="4"/>')},
+ controle:{nome:'Controle',img:obj('<path d="M28 30h44c20 0 26 46 14 48-8 1-14-16-22-16H36c-8 0-14 17-22 16C2 76 8 30 28 30z" fill="#3a3f4b"/><path d="M28 30h44c20 0 26 46 14 48-8 1-14-16-22-16H36c-8 0-14 17-22 16C2 76 8 30 28 30z" fill="url(#l)"/><path d="M26 46h16M34 38v16" stroke="#e8e8ee" stroke-width="5"/><circle cx="68" cy="41" r="4" fill="#4cc3ff"/><circle cx="76" cy="50" r="4" fill="#ff6b6b"/>')},
+ panela:{nome:'Panela',img:obj('<path d="M8 46h14v9H8zM78 46h14v9H78z" fill="#222"/><path d="M20 44h60v30q0 12-12 12H32q-12 0-12-12z" fill="#2f9c74"/><path d="M20 44h60v30q0 12-12 12H32q-12 0-12-12z" fill="url(#l)"/><path d="M18 36h64v9H18z" fill="#bfe6d8"/><path d="M42 27h16v9H42z" fill="#222"/>')},
  cabos:{nome:'',img:obj('<path d="M16 68c18-52 36 30 52-10s28-8 16 14-52 22-42-18 40-26 36 8" fill="none" stroke="#7b5bd6" stroke-width="8"/><path d="M10 68h12v14H10z" fill="#d9d9e0"/>')}
 };
 const comodo=(p,c,d)=>uri('0 0 100 125',`<rect width="100" height="125" fill="${p}"/><rect y="88" width="100" height="37" fill="${c}"/>${d}`);
@@ -132,7 +158,7 @@ const figura=(i,alt='')=>`<img class="${i.img.startsWith('data:image/svg')?'ades
 // Exemplos salvos pela versão anterior (fundo colorido) ganham o desenho novo.
 const ANTIGOS={'7a2e3a':'tesoura','9a5b12':'furadeira','2c4a7c':'controle','2f6b53':'panela','4a3a6b':'cabos'};
 const converter=d=>d.caixas.forEach(c=>c.itens.forEach(i=>{const m=i.img.match(/^data:image\/svg\+xml,.*?fill%3D%22%23([0-9a-f]{6})%22%2F%3E%3Cg%20fill%3D%22none/);if(m&&ANTIGOS[m[1]])i.img=EX[ANTIGOS[m[1]]].img}));
-let filtro='';
+let filtro='',etapa=null,filtrando=false;
 const inicial=()=>({prox:3,caixas:[
  {n:1,comodo:'Cozinha',limite:6,etapa:0,itens:[{id:'a',nome:'Panela',img:EX.panela.img},{id:'b',nome:'Tesoura',img:EX.tesoura.img},{id:'c',nome:'',img:EX.cabos.img}]},
  {n:2,comodo:'Quarto',limite:null,etapa:1,itens:[{id:'d',nome:'Controle',img:EX.controle.img}]}
@@ -182,10 +208,12 @@ function desenhar(){
     const salas=new Map();
     for(const c of db.caixas){const k=limpo(c.comodo),v=salas.get(k)||{nome:c.comodo,n:0};v.n+=c.itens.length;salas.set(k,v)}
     if(!salas.has(filtro))filtro='';
-    const caixas=db.caixas.filter(c=>!filtro||limpo(c.comodo)===filtro);
-    t.innerHTML=erro+`<h1>Minha mudança</h1><h2>Cômodos de destino</h2>
+    const caixas=db.caixas.filter(c=>(!filtro||limpo(c.comodo)===filtro)&&(etapa===null||c.etapa===etapa));
+    t.innerHTML=erro+`<h1>Minha mudança</h1><div class="titulo"><h2>Cômodos de destino</h2><button data-testid="ver-todos" data-todos>Ver todos</button></div>
     <div class="faixa">${[...salas].map(([k,v])=>`<button class="comodo" data-testid="comodo-card" data-filtro="${esc(k)}" aria-pressed="${k===filtro}"><img src="${sala(v.nome)}" alt=""><span><b>${esc(v.nome)}</b>${qtd(v.n)}</span></button>`).join('')}</div>
-    <h2>Caixas <sup>(${qtd(db.caixas.reduce((n,c)=>n+c.itens.length,0))})</sup></h2>
+    <div class="titulo"><h2>Caixas <sup>(${qtd(db.caixas.reduce((n,c)=>n+c.itens.length,0))})</sup></h2><button data-testid="filtrar" data-filtrar aria-expanded="${filtrando}">Filtrar</button></div>
+    ${filtrando?`<div class="filtros">${ETAPAS.map((e,i)=>`<button data-filtro-etapa="${i}" aria-pressed="${etapa===i}">${e}</button>`).join('')}</div>`:''}
+    ${caixas.length?'':'<p class="mut">Nenhuma caixa com esse filtro.</p>'}
     <div class="grade">${caixas.map(c=>`<button class="caixa" data-testid="caixa" data-ir="caixa-${c.n}"><span class="papelao">${c.itens.slice(-4).map(i=>figura(i)).join('')}</span><span class="pilula">Caixa ${c.n} · ${esc(c.comodo)}</span><span class="mut">${qtd(c.itens.length)} · ${c.etapa?situacao(c):lotacao(c)}</span></button>`).join('')}</div>
     <p class="mut" style="margin-top:28px">Protótipo com dados de exemplo. Tudo fica só neste navegador.</p><p><button data-reiniciar>Recomeçar o exemplo</button></p>`;
   }
@@ -195,7 +223,7 @@ function buscar(){
   const q=limpo($('#q').value),out=$('#res');
   if(!q){out.innerHTML='<h1>Onde está?</h1><p class="mut">Itens sem nome não aparecem na busca, só dentro da caixa.</p>';return}
   const achados=db.caixas.flatMap(c=>c.itens.filter(i=>i.nome&&limpo(i.nome).includes(q)).map(i=>({c,i})));
-  out.innerHTML=achados.length?achados.map(({c,i})=>`<button class="achado" data-testid="resultado" data-ir="caixa-${c.n}"><h2>Achei!</h2><span class="papelao">${c.itens.filter(x=>x!==i).slice(-4).map(x=>figura(x)).join('')}</span>${figura(i,'Foto de '+i.nome)}<span class="pilula">${esc(i.nome)}</span><span>Caixa ${c.n} · Destino: ${esc(c.comodo)}</span><span class="mut">Situação: ${situacao(c)}</span></button>`).join(''):'<h1>Onde está?</h1><p class="mut">Nada com esse nome.</p>';
+  out.innerHTML=achados.length?achados.map(({c,i})=>`<div class="lixo"><button data-testid="apagar-achado" data-excluir="${esc(i.id)}" aria-label="Apagar ${esc(i.nome)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div><button class="achado" data-testid="resultado" data-ir="caixa-${c.n}"><h2>Achei!</h2><span class="papelao">${c.itens.filter(x=>x!==i).slice(-4).map(x=>figura(x)).join('')}</span>${figura(i,'Foto de '+i.nome)}<span class="pilula">${esc(i.nome)}</span><span>Caixa ${c.n} · Destino: ${esc(c.comodo)}</span><span class="mut">Situação: ${situacao(c)}</span></button>`).join(''):'<h1>Onde está?</h1><p class="mut">Nada com esse nome.</p>';
 }
 
 // Folha do item
@@ -209,7 +237,13 @@ function abrir(item){
   $('#apagar').hidden=!item;$('#apagar').textContent='Apagar';
   mostrar();folha.showModal();
 }
-function mostrar(){$('#dados').hidden=$('#salvar').hidden=!img;if(img){const p=$('#previa');p.src=img;p.className=img.startsWith('data:image/svg')?'adesivo':'foto'}}
+function mostrar(){
+  $('#dados').hidden=$('#salvar').hidden=!img;folha.classList.toggle('captura-aberta',!!img);
+  $('#escolha').hidden=!!img||!!edit;
+  if(img){const d=img.startsWith('data:image/svg'),p=$('#previa');p.src=$('#fundo').src=img;p.className=d?'adesivo':'foto';$('#cena').classList.toggle('propria',!d);etiquetar()}
+}
+function etiquetar(){$('#etiqueta').textContent=$('#nome').value.trim()||'Sem nome'}
+$('#nome').oninput=etiquetar;
 function sugerir(src,nome){img=src;$('#nome').value=nome;$('#aviso').hidden=!!nome;mostrar()}
 $('#exemplos').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" aria-label="Exemplo: ${e.nome||'emaranhado de cabos'}"><img class="adesivo" src="${e.img}" alt=""></button>`).join('');
 $('#exemplos').onclick=ev=>{const b=ev.target.closest('[data-exemplo]');if(b){const e=EX[b.dataset.exemplo];sugerir(e.img,e.nome)}};
@@ -244,6 +278,13 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const d=b.dataset,c=atual();
   if('ir'in d)ir(d.ir);
+  else if('todos'in d){filtro='';etapa=null;filtrando=false;desenhar()}
+  else if('filtrar'in d){filtrando=!filtrando;if(!filtrando)etapa=null;desenhar()}
+  else if('filtroEtapa'in d){etapa=etapa===+d.filtroEtapa?null:+d.filtroEtapa;desenhar()}
+  else if('excluir'in d){
+    if(!d.certo){b.dataset.certo=1;b.append(' Toque de novo para apagar');return}
+    for(const x of db.caixas)x.itens=x.itens.filter(i=>i.id!==d.excluir);gravar();buscar();
+  }
   else if('filtro'in d){filtro=filtro===d.filtro?'':d.filtro;desenhar()}
   else if('etapa'in d){c.etapa=+d.etapa;gravar();desenhar()}
   else if('add'in d)abrir();

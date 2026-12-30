@@ -44,9 +44,12 @@ def t(testid):
 
 def tocar(css):
     el = achar(css)
-    # Centraliza antes: o driver rola só até a borda, onde fica a barra fixa.
-    wd("POST", s + "/execute/sync", {"script": "arguments[0].scrollIntoView({block:'center'})",
-                                     "args": [{EL: el.rsplit("/", 1)[1]}]})
+    # Só rola se outra coisa cobre o alvo (barra fixa). Rolar com o teclado aberto
+    # desalinha o toque do driver e ele cai fora do botão.
+    wd("POST", s + "/execute/sync", {"script": """const e=arguments[0],r=e.getBoundingClientRect(),
+        p=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+        if(!p||(p!==e&&!e.contains(p)))e.scrollIntoView({block:'center'})""",
+        "args": [{EL: el.rsplit("/", 1)[1]}]})
     wd("POST", el + "/click", {})
 
 
