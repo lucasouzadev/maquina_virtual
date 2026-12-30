@@ -138,7 +138,30 @@ def inicio_e_comodos():
     confere(str(js("return document.querySelectorAll('[data-testid=caixa]').length")), "1")
 
 
-sessao = wd("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
+def diagnostico():
+    try:
+        print("DIAG", js("""const b=document.querySelector('[data-testid=criar-caixa]'),r=b&&b.getBoundingClientRect();
+          return JSON.stringify({hash:location.hash,vh:innerHeight,vv:visualViewport.height,
+          campos:[...document.querySelectorAll('input')].map(i=>i.id+'='+i.value),
+          botao:r&&[r.x,r.y,r.width,r.height],noPonto:r&&(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)||{}).outerHTML?.slice(0,80),
+          tela:document.querySelector('#tela')?.innerText.slice(0,200)})"""))
+        print("DIAG console", wd("POST", s + "/se/log", {"type": "browser"}))
+    except Exception as e:
+        print("DIAG indisponível:", e)
+
+
+def abrir_sessao():
+    for tentativa in range(1, 9):
+        try:
+            return wd("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
+        except RuntimeError as erro:
+            print(f"sessão, tentativa {tentativa}: {erro}")
+            if tentativa == 8:
+                raise
+            time.sleep(15)
+
+
+sessao = abrir_sessao()
 s = "/session/" + sessao["sessionId"]
 falhas = 0
 try:
@@ -151,6 +174,7 @@ try:
         except Exception as erro:
             falhas = 1
             print("FAIL", passo.__name__, erro)
+            diagnostico()
             foto(f"falha-{passo.__name__.replace('_', '-')}")
             for resto in passos[i + 1:]:
                 print("NOT RUN", resto.__name__)

@@ -15,7 +15,7 @@ driver=$!
 trap 'kill $server $driver 2>/dev/null || true; rm -rf "$work"' EXIT
 adb reverse tcp:8000 tcp:8000
 sleep 3
-export WD_CAPS='{"browserName":"chrome","goog:chromeOptions":{"androidPackage":"com.android.chrome"}}'
+export WD_CAPS='{"browserName":"chrome","goog:loggingPrefs":{"browser":"ALL"},"goog:chromeOptions":{"androidPackage":"com.android.chrome"}}'
 python3 fluxo.py android http://127.0.0.1:4444
 # O lab exige ao menos uma captura desta execução em LAB_OUTPUT.
 python3 "$LAB_ROOT/scripts/lab.py" capture android "$LAB_EXPERIMENT" fim

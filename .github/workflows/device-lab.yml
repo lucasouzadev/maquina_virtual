@@ -122,6 +122,7 @@ jobs:
         run: python scripts/lab.py run windows "$env:LAB_EXPERIMENT"
 
       - name: Publicar PNGs e metadados
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ env.LAB_EXPERIMENT }}-${{ matrix.platform }}
