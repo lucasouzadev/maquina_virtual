@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protótipo: caixas da mudança</title>
+<meta name="claude:search" content="Protótipo em português para organizar uma mudança: criar caixas numeradas, registrar itens por foto e buscar em que caixa cada coisa está. Tema escuro com caixas de papelão.">
+<style>
+:root{--bg:#0d0d0e;--card:#1b1b1d;--txt:#f4f4f5;--mut:#9b9ba1;--k:#c99a62;--k2:#a97b47;--k3:#e0b783}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 110px}
+h1{font-size:28px;margin:6px 0 4px}p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:999px;background:#2a2a2e;padding:8px 16px;cursor:pointer}
+button.pri{background:var(--txt);color:#111;font-weight:600}
+button.perigo{color:#ff6b6b}
+input[type=text],input[type=number],input[type=search]{width:100%;min-height:48px;background:#111113;border:1px solid #38383d;border-radius:14px;padding:10px 14px}
+label{display:block;margin:14px 0 6px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:16px}
+.caixa{background:none;border-radius:8px;padding:0;text-align:center}
+.papelao{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;aspect-ratio:5/6;padding:14px;border:9px solid var(--k3);border-bottom-color:var(--k2);border-radius:6px;background:linear-gradient(90deg,#0002 0 2px,transparent 2px) 50% 0/50% 100%,var(--k);overflow:hidden}
+.papelao img{width:100%;height:100%;min-height:0;object-fit:cover;border:3px solid #fff;border-radius:14px;filter:drop-shadow(0 4px 4px #0006)}
+.caixa b{display:block;margin-top:8px}
+.barra{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
+.barra button{box-shadow:0 2px 12px #000a}
+.etapas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.etapas [aria-pressed=true]{background:var(--k3);color:#231505;font-weight:600}
+.itens{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.item,.res{background:var(--card);border-radius:18px;padding:8px;text-align:center}
+.item img,.res img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.res{display:flex;gap:14px;align-items:center;text-align:left;margin-top:12px;border-radius:18px;width:100%}
+.res img{width:104px;flex:none}
+.alerta{background:#3b2a10;color:#ffd58a;border-radius:12px;padding:10px 12px;margin:10px 0}
+dialog{width:min(440px,calc(100% - 24px));max-height:90vh;background:var(--card);color:var(--txt);border:0;border-radius:24px;padding:18px}
+dialog::backdrop{background:#000b}
+.exemplos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.exemplos button{padding:0;border-radius:12px;overflow:hidden}
+.exemplos img{width:100%;display:block}
+#previa{width:160px;height:160px;object-fit:cover;border-radius:16px;display:block;margin:12px auto}
+.fim{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--k3);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="tela"></main>
+<nav class="barra">
+  <button data-testid="inicio" data-ir="">Caixas</button>
+  <button class="pri" data-testid="nova-caixa" data-ir="nova">+ Nova caixa</button>
+  <button data-testid="buscar" data-ir="busca">Buscar</button>
+</nav>
+<dialog id="folha" aria-labelledby="folha-titulo">
+  <h2 id="folha-titulo"></h2>
+  <div id="escolha">
+    <label for="foto">Tire ou escolha uma foto</label>
+    <input id="foto" data-testid="foto" type="file" accept="image/*">
+    <p class="mut">Ou teste com uma foto de exemplo:</p>
+    <div class="exemplos" id="exemplos"></div>
+  </div>
+  <div id="dados" hidden>
+    <img id="previa" alt="Foto do item">
+    <p class="alerta" id="aviso" data-testid="aviso" role="status" hidden>Não reconheci este item. Digite o nome, se quiser.</p>
+    <label for="nome">Nome (opcional)</label>
+    <input id="nome" data-testid="nome-item" type="text" maxlength="60" autocomplete="off">
+  </div>
+  <div class="fim">
+    <button id="apagar" data-testid="apagar-item" class="perigo" hidden></button>
+    <button id="cancelar">Cancelar</button>
+    <button id="salvar" data-testid="salvar-item" class="pri" hidden>Salvar</button>
+  </div>
+</dialog>
+<script>
+'use strict';
+const CHAVE='mudanca-proto-v1';
+const ETAPAS=['Montando','Fechada','No caminhão','Desempacotada'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const svg=(cor,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${cor}"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`);
+// Desenhos próprios. "nome" vazio = item que o reconhecimento simulado não identifica.
+const EX={
+ tesoura:{nome:'Tesoura',img:svg('#7a2e3a','<circle cx="30" cy="72" r="11"/><circle cx="70" cy="72" r="11"/><path d="M37 63L68 18M63 63L32 18"/>')},
+ furadeira:{nome:'Furadeira',img:svg('#9a5b12','<path d="M22 30h44v22H22zM66 41h20M36 52l-6 30h18l4-30"/>')},
+ controle:{nome:'Controle',img:svg('#2c4a7c','<rect x="14" y="34" width="72" height="36" rx="18"/><path d="M30 45v14M23 52h14"/><circle cx="68" cy="47" r="3"/><circle cx="75" cy="57" r="3"/>')},
+ panela:{nome:'Panela',img:svg('#2f6b53','<path d="M24 46h52v24a10 10 0 01-10 10H34a10 10 0 01-10-10zM16 46h68M42 36h16"/>')},
+ cabos:{nome:'',img:svg('#4a3a6b','<path d="M14 66c20-50 34 30 50-10s30-10 18 14-52 20-40-18 40-24 34 8"/>')}
+};
+const inicial=()=>({prox:3,caixas:[
+ {n:1,comodo:'Cozinha',limite:6,etapa:0,itens:[{id:'a',nome:'Panela',img:EX.panela.img},{id:'b',nome:'Tesoura',img:EX.tesoura.img},{id:'c',nome:'',img:EX.cabos.img}]},
+ {n:2,comodo:'Quarto',limite:null,etapa:1,itens:[{id:'d',nome:'Controle',img:EX.controle.img}]}
+]});
+let db;
+try{db=JSON.parse(localStorage.getItem(CHAVE))}catch{}
+db=db&&db.caixas?db:inicial();
+let falhou=false;
+const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(db));falhou=false}catch{falhou=true}};
+
+function lotacao(c){
+  const q=c.itens.length;
+  if(!q)return'Vazia';
+  if(!c.limite)return'Com itens';
+  return q>=c.limite?'Cheia':q>=c.limite/2?'Pela metade':'Começada';
+}
+const situacao=c=>ETAPAS[c.etapa];
+const qtd=n=>n===1?'1 item':n+' itens';
+const rota=()=>location.hash.slice(1);
+const atual=()=>db.caixas.find(c=>'caixa-'+c.n===rota());
+const ir=r=>{if(rota()===r)desenhar();else location.hash=r};
+
+function desenhar(){
+  const r=rota(),c=atual(),t=$('#tela');
+  const erro=falhou?'<p class="alerta">O navegador não deixou salvar. O que você fez agora pode se perder.</p>':'';
+  if(c){
+    t.innerHTML=erro+`<h1 data-testid="titulo-caixa">Caixa ${c.n}</h1>
+    <p class="mut">Destino: ${esc(c.comodo)} · ${qtd(c.itens.length)}${c.limite?' de '+c.limite:''}. Escreva <b>${c.n}</b> no papelão.</p>
+    <div class="etapas" role="group" aria-label="Situação">${ETAPAS.map((e,i)=>`<button data-status="${e}" data-etapa="${i}" aria-pressed="${i===c.etapa}">${e}</button>`).join('')}</div>
+    ${c.etapa?'':`<p>Lotação: <b data-testid="lotacao">${lotacao(c)}</b></p>`}
+    ${c.limite&&c.itens.length>c.limite?'<p class="alerta" data-testid="excesso">A caixa passou do limite. Você ainda pode adicionar.</p>':''}
+    <p><button class="pri" data-testid="add-item" data-add>+ Adicionar item</button></p>
+    <div class="itens">${c.itens.map(i=>`<button class="item" data-testid="item" data-item="${esc(i.id)}"><img src="${esc(i.img)}" alt=""><span>${i.nome?esc(i.nome):'<span class="mut">Sem nome</span>'}</span></button>`).join('')}</div>`;
+  }else if(r==='nova'){
+    t.innerHTML=`<h1>Caixa ${db.prox}</h1><p class="mut">O número é automático.</p>
+    <form id="nova"><label for="comodo">Cômodo de destino</label><input id="comodo" data-testid="comodo" type="text" required maxlength="40" placeholder="Ex.: Cozinha">
+    <label for="limite">Limite de itens (opcional)</label><input id="limite" data-testid="limite" type="number" min="1" max="999" inputmode="numeric">
+    <div class="fim"><button class="pri" data-testid="criar-caixa">Criar e encher</button></div></form>`;
+    $('#comodo').focus();
+  }else if(r==='busca'){
+    t.innerHTML=`<h1>Onde está?</h1><label for="q">Nome do item</label><input id="q" data-testid="campo-busca" type="search" autocomplete="off"><div id="res" aria-live="polite"></div>`;
+    $('#q').oninput=buscar;$('#q').focus();buscar();
+  }else{
+    t.innerHTML=erro+`<h1>Minha mudança</h1><p class="mut">Protótipo com dados de exemplo. Tudo fica só neste navegador.</p>
+    <div class="grade">${db.caixas.map(c=>`<button class="caixa" data-ir="caixa-${c.n}"><span class="papelao">${c.itens.slice(-4).map(i=>`<img src="${esc(i.img)}" alt="">`).join('')}</span><b>Caixa ${c.n} · ${esc(c.comodo)}</b><span class="mut">${c.etapa?situacao(c):lotacao(c)} · ${qtd(c.itens.length)}</span></button>`).join('')}</div>
+    <p style="margin-top:28px"><button data-reiniciar>Recomeçar o exemplo</button></p>`;
+  }
+}
+const limpo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function buscar(){
+  const q=limpo($('#q').value),out=$('#res');
+  if(!q){out.innerHTML='<p class="mut">Itens sem nome não aparecem na busca, só dentro da caixa.</p>';return}
+  const achados=db.caixas.flatMap(c=>c.itens.filter(i=>i.nome&&limpo(i.nome).includes(q)).map(i=>({c,i})));
+  out.innerHTML=achados.length?`<h2>Achei!</h2>`+achados.map(({c,i})=>`<button class="res" data-testid="resultado" data-ir="caixa-${c.n}"><img src="${esc(i.img)}" alt="Foto de ${esc(i.nome)}"><span><b>${esc(i.nome)}</b><br>Caixa ${c.n}<br><span class="mut">Destino: ${esc(c.comodo)}<br>Situação: ${situacao(c)}</span></span></button>`).join(''):'<p class="mut">Nada com esse nome.</p>';
+}
+
+// Folha do item
+const folha=$('#folha');
+let edit=null,img='';
+function abrir(item){
+  edit=item||null;img=item?item.img:'';
+  $('#folha-titulo').textContent=item?'Editar item':'Novo item';
+  $('#foto').value='';$('#nome').value=item?item.nome:'';
+  $('#aviso').hidden=true;$('#escolha').hidden=!!item;
+  $('#apagar').hidden=!item;$('#apagar').textContent='Apagar';
+  mostrar();folha.showModal();
+}
+function mostrar(){$('#dados').hidden=$('#salvar').hidden=!img;if(img)$('#previa').src=img}
+function sugerir(src,nome){img=src;$('#nome').value=nome;$('#aviso').hidden=!!nome;mostrar()}
+$('#exemplos').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" aria-label="Exemplo: ${e.nome||'emaranhado de cabos'}"><img src="${e.img}" alt=""></button>`).join('');
+$('#exemplos').onclick=ev=>{const b=ev.target.closest('[data-exemplo]');if(b){const e=EX[b.dataset.exemplo];sugerir(e.img,e.nome)}};
+$('#foto').onchange=ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+    cv.width=Math.max(1,im.width*k);cv.height=Math.max(1,im.height*k);
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);sugerir(cv.toDataURL('image/jpeg',.75),'');
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);alertar('Não consegui abrir essa foto.')};
+  im.src=url;
+};
+function alertar(m){const a=$('#aviso');a.textContent=m;a.hidden=false;$('#dados').hidden=false}
+$('#cancelar').onclick=()=>folha.close();
+folha.addEventListener('close',()=>{$('#aviso').textContent='Não reconheci este item. Digite o nome, se quiser.'});
+$('#salvar').onclick=()=>{
+  const c=atual();if(!c||!img)return;
+  const nome=$('#nome').value.trim();
+  if(edit)edit.nome=nome;else c.itens.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome,img});
+  gravar();folha.close();desenhar();
+};
+$('#apagar').onclick=()=>{
+  const b=$('#apagar');
+  if(b.textContent==='Apagar'){b.textContent='Toque de novo para apagar';return}
+  const c=atual();c.itens=c.itens.filter(i=>i!==edit);gravar();folha.close();desenhar();
+};
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const d=b.dataset,c=atual();
+  if('ir'in d)ir(d.ir);
+  else if('etapa'in d){c.etapa=+d.etapa;gravar();desenhar()}
+  else if('add'in d)abrir();
+  else if('item'in d)abrir(c.itens.find(i=>i.id===d.item));
+  else if('reiniciar'in d){
+    if(b.textContent!=='Toque de novo: apaga o que você criou'){b.textContent='Toque de novo: apaga o que você criou';return}
+    db=inicial();gravar();desenhar();
+  }
+});
+document.addEventListener('submit',ev=>{
+  ev.preventDefault();
+  const comodo=$('#comodo').value.trim();if(!comodo){$('#comodo').value='';$('#comodo').reportValidity();return}
+  const n=db.prox++;
+  db.caixas.push({n,comodo,limite:parseInt($('#limite').value,10)||null,etapa:0,itens:[]});
+  gravar();ir('caixa-'+n);
+});
+addEventListener('hashchange',()=>{if(folha.open)folha.close();desenhar();scrollTo(0,0)});
+desenhar();
+</script>
+</body>
+</html>

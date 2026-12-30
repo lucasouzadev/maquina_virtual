@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Fluxo do protótipo num navegador de celular, via WebDriver (W3C), sem dependências."""
+import json, os, subprocess, sys, time, urllib.request
+from pathlib import Path
+
+plataforma, driver = sys.argv[1], sys.argv[2].rstrip("/")
+caps = json.loads(os.environ["WD_CAPS"])
+url = os.environ.get("APP_URL", "http://localhost:8000/index.html")
+lab = os.environ.get("LAB_ROOT")
+# Fora do LAB_OUTPUT: as capturas sobrevivem mesmo quando um passo falha.
+destino = Path(lab) / "artifacts" / "mudanca" / plataforma if lab else None
+EL = "element-6066-11e4-a52e-4f735466cecf"
+
+
+def wd(metodo, caminho, corpo=None):
+    dados = json.dumps(corpo).encode() if corpo is not None else None
+    req = urllib.request.Request(driver + caminho, data=dados, method=metodo,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=240) as r:
+            return json.load(r)["value"]
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(json.load(e)["value"].get("message", str(e)).split("\n")[0]) from None
+
+
+def js(codigo):
+    return wd("POST", s + "/execute/sync", {"script": codigo, "args": []})
+
+
+def achar(css, espera=10):
+    fim = time.time() + espera
+    while True:
+        for e in wd("POST", s + "/elements", {"using": "css selector", "value": css}):
+            if wd("GET", f"{s}/element/{e[EL]}/displayed"):
+                return f"{s}/element/{e[EL]}"
+        if time.time() > fim:
+            raise RuntimeError(f"não apareceu: {css}")
+        time.sleep(0.3)
+
+
+def t(testid):
+    return f'[data-testid="{testid}"]'
+
+
+def tocar(css):
+    wd("POST", achar(css) + "/click", {})
+
+
+def digitar(css, texto):
+    wd("POST", achar(css) + "/value", {"text": texto})
+
+
+def texto(css):
+    return wd("GET", achar(css) + "/text")
+
+
+def confere(obtido, esperado):
+    if esperado not in obtido:
+        raise RuntimeError(f'esperado "{esperado}", veio "{obtido}"')
+
+
+def foto(estado):
+    if not destino:
+        return
+    time.sleep(1)
+    subprocess.run([sys.executable, f"{lab}/scripts/lab.py", "capture", plataforma, "mudanca", estado,
+                    "--output", str(destino)], check=False)
+
+
+def inicio():
+    wd("POST", s + "/url", {"url": url})
+    achar(t("nova-caixa"), 60)
+    confere(texto("h1"), "Minha mudança")
+
+
+def criar_caixa():
+    tocar(t("nova-caixa"))
+    digitar(t("comodo"), "Escritório")
+    digitar(t("limite"), "4")
+    foto("nova-caixa-com-teclado")
+    tocar(t("criar-caixa"))
+    confere(texto(t("titulo-caixa")), "Caixa 3")
+
+
+def item_simples():
+    tocar(t("add-item"))
+    foto("folha-de-item")
+    tocar('[data-exemplo="tesoura"]')
+    confere(wd("GET", achar(t("nome-item")) + "/property/value"), "Tesoura")
+    tocar(t("salvar-item"))
+    confere(texto(t("item")), "Tesoura")
+
+
+def item_complexo():
+    tocar(t("add-item"))
+    tocar('[data-exemplo="cabos"]')
+    confere(texto(t("aviso")), "Não reconheci")
+    foto("nao-reconheceu")
+    tocar(t("salvar-item"))
+    time.sleep(0.5)
+    confere(str(js("return document.querySelectorAll('[data-testid=item]').length")), "2")
+    foto("caixa-com-itens")
+
+
+def buscar():
+    tocar(t("buscar"))
+    digitar(t("campo-busca"), "tesoura")
+    time.sleep(0.5)
+    confere(js("return [...document.querySelectorAll('[data-testid=resultado]')].map(e=>e.innerText).join(' ')"),
+            "Escritório")
+    foto("busca")
+
+
+def persiste():
+    wd("POST", s + "/refresh", {})
+    tocar(t("buscar"))
+    digitar(t("campo-busca"), "tesoura")
+    time.sleep(0.5)
+    confere(js("return document.querySelector('#res').innerText"), "Escritório")
+
+
+def sem_rolagem_lateral():
+    tocar(t("inicio"))
+    achar(".caixa")
+    confere(str(js("return document.documentElement.scrollWidth > innerWidth")), "False")
+    foto("inicio")
+
+
+sessao = wd("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
+s = "/session/" + sessao["sessionId"]
+falhas = 0
+try:
+    print("Navegador:", sessao["capabilities"].get("browserName"), sessao["capabilities"].get("browserVersion"))
+    passos = [inicio, criar_caixa, item_simples, item_complexo, buscar, persiste, sem_rolagem_lateral]
+    for i, passo in enumerate(passos):
+        try:
+            passo()
+            print("PASS", passo.__name__)
+        except Exception as erro:
+            falhas = 1
+            print("FAIL", passo.__name__, erro)
+            foto(f"falha-{passo.__name__.replace('_', '-')}")
+            for resto in passos[i + 1:]:
+                print("NOT RUN", resto.__name__)
+            break
+    print("NOT RUN camera (foto real exige aparelho físico)")
+finally:
+    wd("DELETE", s)
+sys.exit(falhas)
