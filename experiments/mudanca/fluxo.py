@@ -74,7 +74,8 @@ def foto(estado):
 def inicio():
     wd("POST", s + "/url", {"url": url})
     achar(t("nova-caixa"), 60)
-    confere(texto("h1"), "Minha mudança")
+    achar(t("caixa"))
+    foto("inicio-exemplo")
 
 
 def criar_caixa():
@@ -93,6 +94,7 @@ def item_simples():
     confere(wd("GET", achar(t("nome-item")) + "/property/value"), "Tesoura")
     tocar(t("salvar-item"))
     confere(texto(t("item")), "Tesoura")
+    confere(texto(t("lotacao")), "Começada")
 
 
 def item_complexo():
@@ -103,7 +105,11 @@ def item_complexo():
     tocar(t("salvar-item"))
     time.sleep(0.5)
     confere(str(js("return document.querySelectorAll('[data-testid=item]').length")), "2")
+    confere(texto(t("lotacao")), "Pela metade")
     foto("caixa-com-itens")
+    tocar('[data-status="Fechada"]')
+    time.sleep(0.5)
+    confere(str(js("return document.querySelectorAll('[data-testid=lotacao]').length")), "0")
 
 
 def buscar():
@@ -117,17 +123,19 @@ def buscar():
 
 def persiste():
     wd("POST", s + "/refresh", {})
-    tocar(t("buscar"))
     digitar(t("campo-busca"), "tesoura")
     time.sleep(0.5)
     confere(js("return document.querySelector('#res').innerText"), "Escritório")
 
 
-def sem_rolagem_lateral():
-    tocar(t("inicio"))
-    achar(".caixa")
+def inicio_e_comodos():
+    tocar(t("fechar-busca"))
+    achar(t("caixa"))
     confere(str(js("return document.documentElement.scrollWidth > innerWidth")), "False")
     foto("inicio")
+    tocar(f'{t("comodo-card")}[data-filtro="escritorio"]')
+    time.sleep(0.5)
+    confere(str(js("return document.querySelectorAll('[data-testid=caixa]').length")), "1")
 
 
 sessao = wd("POST", "/session", {"capabilities": {"alwaysMatch": caps}})
@@ -135,7 +143,7 @@ s = "/session/" + sessao["sessionId"]
 falhas = 0
 try:
     print("Navegador:", sessao["capabilities"].get("browserName"), sessao["capabilities"].get("browserVersion"))
-    passos = [inicio, criar_caixa, item_simples, item_complexo, buscar, persiste, sem_rolagem_lateral]
+    passos = [inicio, criar_caixa, item_simples, item_complexo, buscar, persiste, inicio_e_comodos]
     for i, passo in enumerate(passos):
         try:
             passo()

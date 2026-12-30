@@ -6,39 +6,71 @@
 <title>Protótipo: caixas da mudança</title>
 <meta name="claude:search" content="Protótipo em português para organizar uma mudança: criar caixas numeradas, registrar itens por foto e buscar em que caixa cada coisa está. Tema escuro com caixas de papelão.">
 <style>
-:root{--bg:#0d0d0e;--card:#1b1b1d;--txt:#f4f4f5;--mut:#9b9ba1;--k:#c99a62;--k2:#a97b47;--k3:#e0b783}
+:root{--bg:#0a0a0b;--card:#1b1b1d;--txt:#f5f5f6;--mut:#9a9aa1;--k:#c89b66;--k2:#8e6236;--k3:#dcb17c}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,sans-serif}
-main{max-width:980px;margin:0 auto;padding:20px 16px 110px}
-h1{font-size:28px;margin:6px 0 4px}p{margin:6px 0}
+body{margin:0;background:radial-gradient(#ffffff0a 1px,transparent 1.5px) 0 0/9px 9px,var(--bg);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 18px 120px}
+h1{font-size:32px;letter-spacing:-.5px;margin:6px 0 16px}h2{font-size:18px;margin:22px 0 12px}p{margin:6px 0}
+h2 sup{color:var(--mut);font-size:12px;font-weight:500}
 .mut{color:var(--mut);font-size:14px}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:999px;background:#2a2a2e;padding:8px 16px;cursor:pointer}
+button{min-height:44px;border:0;border-radius:999px;background:#242427;padding:8px 16px;cursor:pointer}
 button.pri{background:var(--txt);color:#111;font-weight:600}
 button.perigo{color:#ff6b6b}
-input[type=text],input[type=number],input[type=search]{width:100%;min-height:48px;background:#111113;border:1px solid #38383d;border-radius:14px;padding:10px 14px}
+input[type=text],input[type=number],input[type=search]{width:100%;min-height:48px;background:#141416;border:1px solid #34343a;border-radius:16px;padding:10px 14px}
 label{display:block;margin:14px 0 6px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:16px}
-.caixa{background:none;border-radius:8px;padding:0;text-align:center}
-.papelao{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;aspect-ratio:5/6;padding:14px;border:9px solid var(--k3);border-bottom-color:var(--k2);border-radius:6px;background:linear-gradient(90deg,#0002 0 2px,transparent 2px) 50% 0/50% 100%,var(--k);overflow:hidden}
-.papelao img{width:100%;height:100%;min-height:0;object-fit:cover;border:3px solid #fff;border-radius:14px;filter:drop-shadow(0 4px 4px #0006)}
-.caixa b{display:block;margin-top:8px}
-.barra{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 45%)}
-.barra button{box-shadow:0 2px 12px #000a}
+.faixa{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px}
+.comodo{flex:none;width:min(46%,240px);min-width:0;aspect-ratio:4/5;max-height:280px;padding:0;border-radius:30px;overflow:hidden;position:relative;scroll-snap-align:start;background:#333}
+.comodo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.comodo>span{position:absolute;left:0;right:0;bottom:0;padding:40px 6px 14px;background:linear-gradient(transparent,#000b);display:grid;justify-items:center;gap:4px;font-size:13px}
+.comodo b{background:#0d0d0ee6;border-radius:999px;padding:4px 16px;font-size:16px}
+.comodo[aria-pressed=true]{outline:3px solid var(--k3);outline-offset:-3px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 14px}
+.caixa{background:none;border-radius:8px;padding:0;text-align:center;display:block}
+.papelao{display:block;position:relative;aspect-ratio:3/4;border-style:solid;border-width:11px 9px;border-color:#a9783f #d3a56f #e3bb87 #bd8d57;border-radius:5px;background:linear-gradient(#0000 49.6%,#0002 50%,#0000 50.6%),linear-gradient(90deg,#0000 33%,#0001 33.5%,#0000 34%,#0000 66%,#0001 66.5%,#0000 67%),var(--k);box-shadow:inset 0 10px 22px #0006,0 0 0 1px #6d4a28}
+.papelao img{position:absolute;width:56%;aspect-ratio:1;object-fit:contain}
+.papelao img:nth-child(1){left:3%;top:5%;transform:rotate(-12deg)}
+.papelao img:nth-child(2){right:2%;top:12%;transform:rotate(14deg)}
+.papelao img:nth-child(3){left:7%;bottom:9%;transform:rotate(8deg)}
+.papelao img:nth-child(4){right:4%;bottom:6%;transform:rotate(-10deg)}
+img.adesivo{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 6px 6px #0007)}
+img.foto{object-fit:cover!important;border:3px solid #fff;border-radius:16px;box-shadow:0 6px 10px #0007}
+.pilula{display:inline-block;position:relative;background:#2c2c30e6;border-radius:999px;padding:4px 14px;font-weight:600;font-size:15px}
+.caixa .pilula{margin-top:-16px}
+.caixa>.mut{display:block;margin-top:3px}
+.barra{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:12px;padding:30px 14px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d 60%);pointer-events:none}
+.barra>*{pointer-events:auto}
+.pilha{display:flex;gap:4px;padding:6px;border-radius:999px;background:#1d1d20f2;box-shadow:0 4px 18px #000a,inset 0 0 0 1px #ffffff17}
+.barra button{width:56px;height:52px;padding:0;display:grid;place-items:center;background:none}
+.barra button[aria-current]{background:#ffffff1c}
+.barra .redondo{width:64px;height:64px;background:#1d1d20f2;box-shadow:0 4px 18px #000a,inset 0 0 0 1px #ffffff17}
+svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .etapas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .etapas [aria-pressed=true]{background:var(--k3);color:#231505;font-weight:600}
-.itens{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.item,.res{background:var(--card);border-radius:18px;padding:8px;text-align:center}
-.item img,.res img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
-.res{display:flex;gap:14px;align-items:center;text-align:left;margin-top:12px;border-radius:18px;width:100%}
-.res img{width:104px;flex:none}
+.itens{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px 12px;padding:20px 14px;min-height:180px;align-content:start;border-style:solid;border-width:12px 10px;border-color:#a9783f #d3a56f #e3bb87 #bd8d57;border-radius:6px;background:var(--k);box-shadow:inset 0 10px 24px #0005}
+.item{background:none;border-radius:16px;padding:4px;display:grid;justify-items:center;gap:8px}
+.item img{width:100%;aspect-ratio:1;object-fit:contain}
+.item .pilula .mut{font-weight:400}
+.vazio{grid-column:1/-1;color:#3a2510;text-align:center;align-self:center}
+.achado{display:block;width:100%;max-width:420px;margin:0 auto 30px;padding:0;background:none;border-radius:28px;text-align:center}
+.achado h2{font-size:46px;margin:0 0 -26px;position:relative;z-index:2;text-shadow:3px 0 #000,-3px 0 #000,0 3px #000,0 -3px #000,2px 2px #000,-2px -2px #000}
+.achado .papelao{aspect-ratio:4/5;border-radius:26px;overflow:hidden}
+.achado .papelao img{opacity:.4}
+.achado>img{display:block;position:relative;width:52%;aspect-ratio:1;object-fit:contain;margin:-28% auto 0;transform:rotate(-8deg)}
+.achado>.pilula{margin:-14px 0 6px}
+.achado>span:not(.pilula){display:block}
+.campo{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);z-index:3}
+.campo input{max-width:420px;min-height:60px;border-radius:999px;padding-left:22px}
+.campo input::-webkit-search-cancel-button{display:none}
+.campo button{flex:none;width:60px;height:60px;padding:0;display:grid;place-items:center}
+body.busca .barra{display:none}
 .alerta{background:#3b2a10;color:#ffd58a;border-radius:12px;padding:10px 12px;margin:10px 0}
-dialog{width:min(440px,calc(100% - 24px));max-height:90vh;background:var(--card);color:var(--txt);border:0;border-radius:24px;padding:18px}
+dialog{width:min(440px,calc(100% - 24px));max-height:90vh;background:var(--card);color:var(--txt);border:0;border-radius:28px;padding:18px}
 dialog::backdrop{background:#000b}
 .exemplos{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.exemplos button{padding:0;border-radius:12px;overflow:hidden}
+.exemplos button{padding:6px;border-radius:14px}
 .exemplos img{width:100%;display:block}
-#previa{width:160px;height:160px;object-fit:cover;border-radius:16px;display:block;margin:12px auto}
+#previa{width:160px;height:160px;object-fit:contain;display:block;margin:12px auto}
 .fim{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--k3);outline-offset:2px}
@@ -47,9 +79,11 @@ dialog::backdrop{background:#000b}
 <body>
 <main id="tela"></main>
 <nav class="barra">
-  <button data-testid="inicio" data-ir="">Caixas</button>
-  <button class="pri" data-testid="nova-caixa" data-ir="nova">+ Nova caixa</button>
-  <button data-testid="buscar" data-ir="busca">Buscar</button>
+  <span class="pilha">
+    <button data-testid="inicio" data-ir="" aria-label="Caixas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1H5a1 1 0 01-1-1zM9 16h6"/></svg></button>
+    <button data-testid="nova-caixa" data-ir="nova" aria-label="Nova caixa"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+  </span>
+  <button class="redondo" data-testid="buscar" data-ir="busca" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
 </nav>
 <dialog id="folha" aria-labelledby="folha-titulo">
   <h2 id="folha-titulo"></h2>
@@ -77,15 +111,28 @@ const CHAVE='mudanca-proto-v1';
 const ETAPAS=['Montando','Fechada','No caminhão','Desempacotada'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const svg=(cor,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${cor}"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`);
+const uri=(v,d)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v}">${d}</svg>`);
+const obj=d=>uri('0 0 100 100',`<g stroke-linecap="round" stroke-linejoin="round">${d}</g>`);
 // Desenhos próprios. "nome" vazio = item que o reconhecimento simulado não identifica.
 const EX={
- tesoura:{nome:'Tesoura',img:svg('#7a2e3a','<circle cx="30" cy="72" r="11"/><circle cx="70" cy="72" r="11"/><path d="M37 63L68 18M63 63L32 18"/>')},
- furadeira:{nome:'Furadeira',img:svg('#9a5b12','<path d="M22 30h44v22H22zM66 41h20M36 52l-6 30h18l4-30"/>')},
- controle:{nome:'Controle',img:svg('#2c4a7c','<rect x="14" y="34" width="72" height="36" rx="18"/><path d="M30 45v14M23 52h14"/><circle cx="68" cy="47" r="3"/><circle cx="75" cy="57" r="3"/>')},
- panela:{nome:'Panela',img:svg('#2f6b53','<path d="M24 46h52v24a10 10 0 01-10 10H34a10 10 0 01-10-10zM16 46h68M42 36h16"/>')},
- cabos:{nome:'',img:svg('#4a3a6b','<path d="M14 66c20-50 34 30 50-10s30-10 18 14-52 20-40-18 40-24 34 8"/>')}
+ tesoura:{nome:'Tesoura',img:obj('<path d="M34 64L72 10l5 7-33 52z" fill="#cfd6de"/><path d="M66 64L28 10l-5 7 33 52z" fill="#eef2f6"/><circle cx="29" cy="76" r="13" fill="none" stroke="#e0453c" stroke-width="9"/><circle cx="71" cy="76" r="13" fill="none" stroke="#e0453c" stroke-width="9"/><circle cx="50" cy="44" r="4" fill="#555"/>')},
+ furadeira:{nome:'Furadeira',img:obj('<path d="M4 36h16v6H4z" fill="#aab"/><path d="M18 31h12v16H18z" fill="#33363d"/><path d="M28 22h48q14 0 14 17t-14 17H28z" fill="#f59b16"/><path d="M50 54h24l-7 30H46z" fill="#2b2d33"/><path d="M40 80h32v14H40z" fill="#f59b16"/><path d="M40 32h30" stroke="#8a5206" stroke-width="4"/>')},
+ controle:{nome:'Controle',img:obj('<path d="M28 30h44c20 0 26 46 14 48-8 1-14-16-22-16H36c-8 0-14 17-22 16C2 76 8 30 28 30z" fill="#3a3f4b"/><path d="M26 46h16M34 38v16" stroke="#e8e8ee" stroke-width="5"/><circle cx="68" cy="41" r="4" fill="#4cc3ff"/><circle cx="76" cy="50" r="4" fill="#ff6b6b"/>')},
+ panela:{nome:'Panela',img:obj('<path d="M8 46h14v9H8zM78 46h14v9H78z" fill="#222"/><path d="M20 44h60v30q0 12-12 12H32q-12 0-12-12z" fill="#2f9c74"/><path d="M18 36h64v9H18z" fill="#bfe6d8"/><path d="M42 27h16v9H42z" fill="#222"/>')},
+ cabos:{nome:'',img:obj('<path d="M16 68c18-52 36 30 52-10s28-8 16 14-52 22-42-18 40-26 36 8" fill="none" stroke="#7b5bd6" stroke-width="8"/><path d="M10 68h12v14H10z" fill="#d9d9e0"/>')}
 };
+const comodo=(p,c,d)=>uri('0 0 100 125',`<rect width="100" height="125" fill="${p}"/><rect y="88" width="100" height="37" fill="${c}"/>${d}`);
+const SALAS={
+ cozinha:comodo('#d9dee2','#8d8178','<path d="M6 14h40v30H6zM52 14h42v30H52z" fill="#fff"/><path d="M8 66h84v30H8z" fill="#f4f1ec"/><path d="M8 62h84v6H8z" fill="#6c625a"/><path d="M62 48h18v14H62z" fill="#444"/>'),
+ quarto:comodo('#cbbfae','#7c6554','<path d="M58 18h30v30H58z" fill="#bfe0f5"/><path d="M10 50h14v46H10z" fill="#6d4c3a"/><path d="M18 68h72v24H18z" fill="#f7f4ef"/><path d="M22 62h20v10H22z" fill="#fff"/><path d="M46 70h44v22H46z" fill="#7a93b5"/>'),
+ outro:comodo('#c7cfc4','#8a7a66','<path d="M14 22h30v36H14z" fill="#fff"/><path d="M54 40h32v54H54z" fill="#a9805a"/><path d="M58 58h24M58 74h24" stroke="#6b4a2e" stroke-width="3"/><path d="M16 76h24v18H16z" fill="#4f7a62"/>')
+};
+const sala=nome=>SALAS[/cozinha/i.test(nome)?'cozinha':/quarto|su[ií]te/i.test(nome)?'quarto':'outro'];
+const figura=(i,alt='')=>`<img class="${i.img.startsWith('data:image/svg')?'adesivo':'foto'}" src="${esc(i.img)}" alt="${esc(alt)}">`;
+// Exemplos salvos pela versão anterior (fundo colorido) ganham o desenho novo.
+const ANTIGOS={'7a2e3a':'tesoura','9a5b12':'furadeira','2c4a7c':'controle','2f6b53':'panela','4a3a6b':'cabos'};
+const converter=d=>d.caixas.forEach(c=>c.itens.forEach(i=>{const m=i.img.match(/^data:image\/svg\+xml,.*?fill%3D%22%23([0-9a-f]{6})%22%2F%3E%3Cg%20fill%3D%22none/);if(m&&ANTIGOS[m[1]])i.img=EX[ANTIGOS[m[1]]].img}));
+let filtro='';
 const inicial=()=>({prox:3,caixas:[
  {n:1,comodo:'Cozinha',limite:6,etapa:0,itens:[{id:'a',nome:'Panela',img:EX.panela.img},{id:'b',nome:'Tesoura',img:EX.tesoura.img},{id:'c',nome:'',img:EX.cabos.img}]},
  {n:2,comodo:'Quarto',limite:null,etapa:1,itens:[{id:'d',nome:'Controle',img:EX.controle.img}]}
@@ -93,6 +140,7 @@ const inicial=()=>({prox:3,caixas:[
 let db;
 try{db=JSON.parse(localStorage.getItem(CHAVE))}catch{}
 db=db&&db.caixas?db:inicial();
+converter(db);
 let falhou=false;
 const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(db));falhou=false}catch{falhou=true}};
 
@@ -103,7 +151,7 @@ function lotacao(c){
   return q>=c.limite?'Cheia':q>=c.limite/2?'Pela metade':'Começada';
 }
 const situacao=c=>ETAPAS[c.etapa];
-const qtd=n=>n===1?'1 item':n+' itens';
+const qtd=n=>n===1?'1 objeto':n+' objetos';
 const rota=()=>location.hash.slice(1);
 const atual=()=>db.caixas.find(c=>'caixa-'+c.n===rota());
 const ir=r=>{if(rota()===r)desenhar();else location.hash=r};
@@ -111,6 +159,8 @@ const ir=r=>{if(rota()===r)desenhar();else location.hash=r};
 function desenhar(){
   const r=rota(),c=atual(),t=$('#tela');
   const erro=falhou?'<p class="alerta">O navegador não deixou salvar. O que você fez agora pode se perder.</p>':'';
+  document.body.classList.toggle('busca',r==='busca');
+  $('[data-testid=inicio]').toggleAttribute('aria-current',r==='');
   if(c){
     t.innerHTML=erro+`<h1 data-testid="titulo-caixa">Caixa ${c.n}</h1>
     <p class="mut">Destino: ${esc(c.comodo)} · ${qtd(c.itens.length)}${c.limite?' de '+c.limite:''}. Escreva <b>${c.n}</b> no papelão.</p>
@@ -118,7 +168,7 @@ function desenhar(){
     ${c.etapa?'':`<p>Lotação: <b data-testid="lotacao">${lotacao(c)}</b></p>`}
     ${c.limite&&c.itens.length>c.limite?'<p class="alerta" data-testid="excesso">A caixa passou do limite. Você ainda pode adicionar.</p>':''}
     <p><button class="pri" data-testid="add-item" data-add>+ Adicionar item</button></p>
-    <div class="itens">${c.itens.map(i=>`<button class="item" data-testid="item" data-item="${esc(i.id)}"><img src="${esc(i.img)}" alt=""><span>${i.nome?esc(i.nome):'<span class="mut">Sem nome</span>'}</span></button>`).join('')}</div>`;
+    <div class="itens">${c.itens.map(i=>`<button class="item" data-testid="item" data-item="${esc(i.id)}">${figura(i)}<span class="pilula">${i.nome?esc(i.nome):'<span class="mut">Sem nome</span>'}</span></button>`).join('')||'<p class="vazio">Caixa vazia</p>'}</div>`;
   }else if(r==='nova'){
     t.innerHTML=`<h1>Caixa ${db.prox}</h1><p class="mut">O número é automático.</p>
     <form id="nova"><label for="comodo">Cômodo de destino</label><input id="comodo" data-testid="comodo" type="text" required maxlength="40" placeholder="Ex.: Cozinha">
@@ -126,20 +176,26 @@ function desenhar(){
     <div class="fim"><button class="pri" data-testid="criar-caixa">Criar e encher</button></div></form>`;
     $('#comodo').focus();
   }else if(r==='busca'){
-    t.innerHTML=`<h1>Onde está?</h1><label for="q">Nome do item</label><input id="q" data-testid="campo-busca" type="search" autocomplete="off"><div id="res" aria-live="polite"></div>`;
+    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" aria-label="Nome do item" placeholder="Buscar pelo nome" autocomplete="off"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
     $('#q').oninput=buscar;$('#q').focus();buscar();
   }else{
-    t.innerHTML=erro+`<h1>Minha mudança</h1><p class="mut">Protótipo com dados de exemplo. Tudo fica só neste navegador.</p>
-    <div class="grade">${db.caixas.map(c=>`<button class="caixa" data-ir="caixa-${c.n}"><span class="papelao">${c.itens.slice(-4).map(i=>`<img src="${esc(i.img)}" alt="">`).join('')}</span><b>Caixa ${c.n} · ${esc(c.comodo)}</b><span class="mut">${c.etapa?situacao(c):lotacao(c)} · ${qtd(c.itens.length)}</span></button>`).join('')}</div>
-    <p style="margin-top:28px"><button data-reiniciar>Recomeçar o exemplo</button></p>`;
+    const salas=new Map();
+    for(const c of db.caixas){const k=limpo(c.comodo),v=salas.get(k)||{nome:c.comodo,n:0};v.n+=c.itens.length;salas.set(k,v)}
+    if(!salas.has(filtro))filtro='';
+    const caixas=db.caixas.filter(c=>!filtro||limpo(c.comodo)===filtro);
+    t.innerHTML=erro+`<h1>Minha mudança</h1><h2>Cômodos de destino</h2>
+    <div class="faixa">${[...salas].map(([k,v])=>`<button class="comodo" data-testid="comodo-card" data-filtro="${esc(k)}" aria-pressed="${k===filtro}"><img src="${sala(v.nome)}" alt=""><span><b>${esc(v.nome)}</b>${qtd(v.n)}</span></button>`).join('')}</div>
+    <h2>Caixas <sup>(${qtd(db.caixas.reduce((n,c)=>n+c.itens.length,0))})</sup></h2>
+    <div class="grade">${caixas.map(c=>`<button class="caixa" data-testid="caixa" data-ir="caixa-${c.n}"><span class="papelao">${c.itens.slice(-4).map(i=>figura(i)).join('')}</span><span class="pilula">Caixa ${c.n} · ${esc(c.comodo)}</span><span class="mut">${qtd(c.itens.length)} · ${c.etapa?situacao(c):lotacao(c)}</span></button>`).join('')}</div>
+    <p class="mut" style="margin-top:28px">Protótipo com dados de exemplo. Tudo fica só neste navegador.</p><p><button data-reiniciar>Recomeçar o exemplo</button></p>`;
   }
 }
 const limpo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function buscar(){
   const q=limpo($('#q').value),out=$('#res');
-  if(!q){out.innerHTML='<p class="mut">Itens sem nome não aparecem na busca, só dentro da caixa.</p>';return}
+  if(!q){out.innerHTML='<h1>Onde está?</h1><p class="mut">Itens sem nome não aparecem na busca, só dentro da caixa.</p>';return}
   const achados=db.caixas.flatMap(c=>c.itens.filter(i=>i.nome&&limpo(i.nome).includes(q)).map(i=>({c,i})));
-  out.innerHTML=achados.length?`<h2>Achei!</h2>`+achados.map(({c,i})=>`<button class="res" data-testid="resultado" data-ir="caixa-${c.n}"><img src="${esc(i.img)}" alt="Foto de ${esc(i.nome)}"><span><b>${esc(i.nome)}</b><br>Caixa ${c.n}<br><span class="mut">Destino: ${esc(c.comodo)}<br>Situação: ${situacao(c)}</span></span></button>`).join(''):'<p class="mut">Nada com esse nome.</p>';
+  out.innerHTML=achados.length?achados.map(({c,i})=>`<button class="achado" data-testid="resultado" data-ir="caixa-${c.n}"><h2>Achei!</h2><span class="papelao">${c.itens.filter(x=>x!==i).slice(-4).map(x=>figura(x)).join('')}</span>${figura(i,'Foto de '+i.nome)}<span class="pilula">${esc(i.nome)}</span><span>Caixa ${c.n} · Destino: ${esc(c.comodo)}</span><span class="mut">Situação: ${situacao(c)}</span></button>`).join(''):'<h1>Onde está?</h1><p class="mut">Nada com esse nome.</p>';
 }
 
 // Folha do item
@@ -153,9 +209,9 @@ function abrir(item){
   $('#apagar').hidden=!item;$('#apagar').textContent='Apagar';
   mostrar();folha.showModal();
 }
-function mostrar(){$('#dados').hidden=$('#salvar').hidden=!img;if(img)$('#previa').src=img}
+function mostrar(){$('#dados').hidden=$('#salvar').hidden=!img;if(img){const p=$('#previa');p.src=img;p.className=img.startsWith('data:image/svg')?'adesivo':'foto'}}
 function sugerir(src,nome){img=src;$('#nome').value=nome;$('#aviso').hidden=!!nome;mostrar()}
-$('#exemplos').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" aria-label="Exemplo: ${e.nome||'emaranhado de cabos'}"><img src="${e.img}" alt=""></button>`).join('');
+$('#exemplos').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" aria-label="Exemplo: ${e.nome||'emaranhado de cabos'}"><img class="adesivo" src="${e.img}" alt=""></button>`).join('');
 $('#exemplos').onclick=ev=>{const b=ev.target.closest('[data-exemplo]');if(b){const e=EX[b.dataset.exemplo];sugerir(e.img,e.nome)}};
 $('#foto').onchange=ev=>{
   const f=ev.target.files[0];if(!f)return;
@@ -188,6 +244,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
   const d=b.dataset,c=atual();
   if('ir'in d)ir(d.ir);
+  else if('filtro'in d){filtro=filtro===d.filtro?'':d.filtro;desenhar()}
   else if('etapa'in d){c.etapa=+d.etapa;gravar();desenhar()}
   else if('add'in d)abrir();
   else if('item'in d)abrir(c.itens.find(i=>i.id===d.item));
