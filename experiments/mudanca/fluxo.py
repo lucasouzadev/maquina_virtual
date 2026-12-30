@@ -81,54 +81,61 @@ def inicio():
     foto("inicio-exemplo")
 
 
+def valor(testid):
+    return wd("GET", achar(t(testid)) + "/property/value")
+
+
+def contar(testid):
+    return str(js(f"return document.querySelectorAll('[data-testid={testid}]').length"))
+
+
+def capturar(exemplo):
+    tocar(f'[data-exemplo="{exemplo}"]')
+    tocar(t("disparo"))
+    achar(t("nome-item"))
+
+
 def criar_caixa():
     tocar(t("nova-caixa"))
     digitar(t("comodo"), "Escritório")
-    digitar(t("limite"), "4")
     foto("nova-caixa-com-teclado")
+    tocar(t("continuar"))
+    digitar(t("limite"), "4")
     time.sleep(2)  # o teclado termina de abrir antes do toque
-    js("""window.__ev=[];for(const n of ['pointerdown','pointerup','click','submit','invalid'])
-      addEventListener(n,e=>__ev.push([n,(e.target.id||e.target.dataset?.testid||e.target.tagName),
-      Math.round(e.clientY||0),Math.round(visualViewport.height)].join(':')),true)""")
     tocar(t("criar-caixa"))
-    time.sleep(2)
-    if js("return location.hash") != "#caixa-3":
-        # Não esconde a falha: o 2º toque só serve para saber se o 1º se perdeu.
-        print("DIAG 1o toque sem efeito; eventos:", js("return __ev"))
-        foto("apos-primeiro-toque")
-        tocar(t("criar-caixa"))
-        time.sleep(2)
-        print("DIAG após 2o toque:", js("return location.hash"), js("return __ev"))
-        raise RuntimeError("o 1º toque em Criar e encher não criou a caixa")
-    confere(texto(t("titulo-caixa")), "Caixa 3")
+    confere(texto(t("contador")), "0 de 4")
+    foto("camera")
 
 
 def item_simples():
-    tocar(t("add-item"))
-    foto("folha-de-item")
-    tocar('[data-exemplo="tesoura"]')
-    confere(wd("GET", achar(t("nome-item")) + "/property/value"), "Tesoura")
+    capturar("tesoura")
+    confere(valor("nome-item"), "Tesoura")
+    foto("registro-do-item")
     tocar(t("salvar-item"))
-    confere(texto(t("item")), "Tesoura")
-    confere(texto(t("lotacao")), "Começada")
+    confere(texto(t("contador")), "1 de 4")
 
 
 def item_complexo():
-    tocar(t("add-item"))
-    tocar('[data-exemplo="cabos"]')
+    capturar("cabos")
     confere(texto(t("aviso")), "Não reconheci")
     foto("nao-reconheceu")
     tocar(t("salvar-item"))
-    time.sleep(0.5)
-    confere(str(js("return document.querySelectorAll('[data-testid=item]').length")), "2")
+    confere(texto(t("contador")), "2 de 4")
+
+
+def encerrar_caixa():
+    tocar(t("pronto"))
+    confere(texto(t("titulo-caixa")), "Caixa 3")
+    confere(contar("item"), "2")
     confere(texto(t("lotacao")), "Pela metade")
     foto("caixa-com-itens")
-    tocar('[data-status="Fechada"]')
-    time.sleep(0.5)
-    confere(str(js("return document.querySelectorAll('[data-testid=lotacao]').length")), "0")
+    tocar(t("avancar"))
+    confere(texto(t("situacao")), "Fechada")
+    confere(contar("lotacao"), "0")
 
 
 def buscar():
+    tocar(t("voltar-caixa"))
     tocar(t("buscar"))
     digitar(t("campo-busca"), "tesoura")
     time.sleep(0.5)
@@ -151,7 +158,7 @@ def inicio_e_comodos():
     foto("inicio")
     tocar(f'{t("comodo-card")}[data-filtro="escritorio"]')
     time.sleep(0.5)
-    confere(str(js("return document.querySelectorAll('[data-testid=caixa]').length")), "1")
+    confere(contar("caixa"), "1")
 
 
 def diagnostico():
@@ -182,7 +189,7 @@ s = "/session/" + sessao["sessionId"]
 falhas = 0
 try:
     print("Navegador:", sessao["capabilities"].get("browserName"), sessao["capabilities"].get("browserVersion"))
-    passos = [inicio, criar_caixa, item_simples, item_complexo, buscar, persiste, inicio_e_comodos]
+    passos = [inicio, criar_caixa, item_simples, item_complexo, encerrar_caixa, buscar, persiste, inicio_e_comodos]
     for i, passo in enumerate(passos):
         try:
             passo()

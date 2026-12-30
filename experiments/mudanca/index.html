@@ -99,6 +99,60 @@ dialog.captura-aberta{width:min(440px,100%);max-width:100%;height:100%;max-heigh
 .foto-cena.propria img{width:100%;height:100%;object-fit:cover;transform:none;opacity:1}
 #previa{width:150px;height:150px;position:relative;margin:-64px auto 4px;transform:rotate(-8deg)}
 #captura{text-align:center}
+
+select{font:inherit;color:inherit;width:100%;min-height:48px;background:#141416;border:1px solid #34343a;border-radius:16px;padding:10px 14px}
+.marca{display:flex;gap:10px;align-items:center;font-size:14px}.marca input{width:22px;height:22px}
+.titulo h2 button{color:var(--txt);font-weight:700;padding:0}
+.centrado{text-align:center;margin:-18px 0 30px}
+.tudo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tudo.densa{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:700px){.tudo{grid-template-columns:repeat(6,minmax(0,1fr))}.tudo.densa{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.cartao{border-radius:24px;background:var(--card);padding:10px 6px;display:grid;justify-items:center;gap:6px;font-size:13px;overflow:hidden}
+.cartao img{width:78%;aspect-ratio:1;object-fit:contain}
+body.claro{color-scheme:light;--bg:#ede5f0;--card:#f8f6f9;--txt:#232026;--mut:#8b8390;background:var(--bg)}
+body.claro dialog{color-scheme:dark;--bg:#0a0a0b;--card:#1b1b1d;--txt:#f5f5f6;--mut:#9a9aa1}
+body.claro .barra,body.localizar .barra{display:none}
+.topo{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px}.topo h1{flex:1;font-stretch:condensed;font-size:36px;line-height:1.02;margin:0}.topo h1 span{display:block;color:var(--mut)}
+.topo button{background:var(--card);min-width:44px;padding:0;display:grid;place-items:center}
+.topo svg.ic{stroke-width:3}
+.soltos{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:12px;padding:12px 14px calc(18px + env(safe-area-inset-bottom));z-index:2}
+.bola{width:62px;height:62px;padding:0;display:grid;place-items:center;box-shadow:0 4px 18px #0004;background:var(--card)}
+.bola.escura{background:#2b282e;color:#fff}
+body.localizar{color:#fff;background:#4b4038}
+.nevoa{position:fixed;inset:-15%;width:130%;height:130%;object-fit:cover;filter:blur(60px) saturate(1.3) brightness(.55);z-index:-1}
+.alvo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.alvo p{color:#fff9;font-size:14px}.alvo b{display:block;color:#fff;font-size:34px;font-stretch:condensed}.alvo img{width:76px;height:76px;object-fit:contain}
+.centro{text-align:center;max-width:420px;margin:24px auto 0}
+.seta{width:min(70%,280px);fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.seta circle{fill:#fff;stroke:none}
+.grande{font-size:40px;line-height:1.05;font-stretch:condensed;font-weight:700;margin:18px 0 10px}.grande span{color:#fff8}
+.nota{color:#fff9;font-size:13px}
+body.localizar .soltos button{background:#ffffff2b;color:#fff}
+
+body.passo .barra,body.camera .barra,body.caixa-aberta .barra{display:none}
+.cab{display:flex;align-items:center;gap:12px}.cab div{flex:1}.cab h1{margin:0;font-size:26px}.cab p{margin:0}.cab>button{width:44px;padding:0;display:grid;place-items:center}
+body.camera .cab{justify-content:space-between}
+.pergunta{font-size:34px;line-height:1.1;margin:28px 0 20px}.pergunta label{margin:0}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;max-width:420px}.opcoes .comodo{width:auto;aspect-ratio:4/3}.opcoes .comodo>span{padding-bottom:10px}
+input.numero{font-size:64px;font-weight:800;text-align:center;background:none;border:0;border-bottom:2px solid #444;border-radius:0;max-width:240px;display:block;margin:30px auto 8px}
+.grandao{min-height:58px;flex:1;max-width:340px;font-size:17px}
+.centrado2{text-align:center}.link{background:none;color:var(--mut);text-decoration:underline}
+.trilha{display:flex;gap:6px;margin:18px 0 6px}.trilha i{flex:1;height:5px;border-radius:9px;background:#ffffff22}.trilha i.on{background:var(--k3)}
+.estado{font-size:15px;color:var(--mut)}.estado b{color:var(--txt)}
+body.caixa-aberta .itens{max-width:460px;margin:8px auto}
+body.caixa-aberta .soltos{background:linear-gradient(transparent,var(--bg) 55%)}
+.visor{position:relative;height:min(52vh,480px);max-width:480px;margin:14px auto;border-radius:30px;display:grid;place-items:center;overflow:hidden;background:repeating-linear-gradient(92deg,#0000 0 26px,#0002 26px 28px),linear-gradient(160deg,#6f5a48,#2c231c)}
+.visor>img{width:56%;height:56%;object-fit:contain}.visor p{color:#fff9}
+.visor i{position:absolute;width:34px;height:34px;border:3px solid #fff}
+.visor i:nth-of-type(1){left:18px;top:18px;border-width:3px 0 0 3px;border-radius:14px 0 0 0}.visor i:nth-of-type(2){right:18px;top:18px;border-width:3px 3px 0 0;border-radius:0 14px 0 0}
+.visor i:nth-of-type(3){left:18px;bottom:18px;border-width:0 0 3px 3px;border-radius:0 0 0 14px}.visor i:nth-of-type(4){right:18px;bottom:18px;border-width:0 3px 3px 0;border-radius:0 0 14px 0}
+.cena{display:flex;justify-content:center;gap:10px}.cena button{width:54px;height:54px;padding:8px;border-radius:16px}.cena button[aria-pressed=true]{outline:2px solid #fff}.cena img{width:100%;height:100%}
+.disparador{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;max-width:420px;margin:20px auto 0}
+.obturador{width:78px;height:78px;background:#fff;border:5px solid var(--bg);box-shadow:0 0 0 3px #fff;padding:0}
+.disparador .bola{width:56px;height:56px}
+dialog.registro .detalhe{display:none}
+dialog.captura-aberta h2{margin:4px 0 12px}
+#dados label:not(.marca){font-size:13px;color:var(--mut);margin:10px 0 4px}
+dialog.registro .fim{flex-direction:column-reverse;align-items:stretch}dialog.registro #salvar{min-height:58px}dialog.registro #cancelar{background:none;color:var(--mut)}
+input.numero::-webkit-inner-spin-button{-webkit-appearance:none}input.numero{-moz-appearance:textfield;appearance:textfield}input.numero:focus-visible{outline:none;border-bottom-color:var(--k3)}
+dialog.registro .foto-cena{max-height:30vh}dialog.registro #previa{width:112px;height:112px;margin-top:-48px}dialog.registro .alerta{margin:8px 0 0;padding:7px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -106,28 +160,31 @@ dialog.captura-aberta{width:min(440px,100%);max-width:100%;height:100%;max-heigh
 <nav class="barra">
   <span class="pilha">
     <button data-testid="inicio" data-ir="" aria-label="Caixas"><svg class="ic cheio" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8zM9 16v2h6v-2z" fill-rule="evenodd"/></svg></button>
+    <button data-testid="salvos" data-ir="salvos" aria-label="Salvos"><svg class="ic cheio" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v17l-6-4-6 4V4a1 1 0 011-1z"/></svg></button>
     <button data-testid="nova-caixa" data-ir="nova" aria-label="Nova caixa"><svg class="ic cheio" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1.3 5h2.6v3.7H17v2.6h-3.7V17h-2.6v-3.7H7v-2.6h3.7z"/></svg></button>
   </span>
   <button class="redondo" data-testid="buscar" data-ir="busca" aria-label="Buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg></button>
 </nav>
+<input id="foto" data-testid="foto" type="file" accept="image/*" capture="environment" hidden>
 <dialog id="folha" aria-labelledby="folha-titulo">
   <h2 id="folha-titulo"></h2>
-  <div id="escolha">
-    <label for="foto">Tire ou escolha uma foto</label>
-    <input id="foto" data-testid="foto" type="file" accept="image/*">
-    <p class="mut">Ou teste com uma foto de exemplo:</p>
-    <div class="exemplos" id="exemplos"></div>
-  </div>
   <div id="dados" hidden>
     <div id="captura" data-testid="captura"><div class="foto-cena" id="cena"><img id="fundo" alt="Foto tirada"></div><img id="previa" alt="Adesivo do item"><span class="pilula" id="etiqueta"></span></div>
     <p class="alerta" id="aviso" data-testid="aviso" role="status" hidden>Não reconheci este item. Digite o nome, se quiser.</p>
     <label for="nome">Nome (opcional)</label>
     <input id="nome" data-testid="nome-item" type="text" maxlength="60" autocomplete="off">
+    <label for="local">Onde ele está agora? (cômodo)</label>
+    <input id="local" data-testid="local" type="text" maxlength="40" autocomplete="off" placeholder="Ex.: Garagem">
+    <label class="marca"><input id="gps" data-testid="gps" type="checkbox"> Guardar a localização (simulada aqui)</label>
+    <div class="detalhe"><label for="caixa-item">Caixa</label>
+    <select id="caixa-item" data-testid="caixa-item"></select>
+    <p class="mut" id="info" data-testid="info-item"></p>
+    <p><button id="marcar" data-testid="marcar"></button> <button id="localizar" data-testid="localizar">Localizar</button></p></div>
   </div>
   <div class="fim">
     <button id="apagar" data-testid="apagar-item" class="perigo" hidden></button>
-    <button id="cancelar">Cancelar</button>
-    <button id="salvar" data-testid="salvar-item" class="pri" hidden>Salvar</button>
+    <button id="cancelar"></button>
+    <button id="salvar" data-testid="salvar-item" class="pri" hidden></button>
   </div>
 </dialog>
 <script>
@@ -151,22 +208,26 @@ const comodo=(p,c,d)=>uri('0 0 100 125',`<rect width="100" height="125" fill="${
 const SALAS={
  cozinha:comodo('#d9dee2','#8d8178','<path d="M6 14h40v30H6zM52 14h42v30H52z" fill="#fff"/><path d="M8 66h84v30H8z" fill="#f4f1ec"/><path d="M8 62h84v6H8z" fill="#6c625a"/><path d="M62 48h18v14H62z" fill="#444"/>'),
  quarto:comodo('#cbbfae','#7c6554','<path d="M58 18h30v30H58z" fill="#bfe0f5"/><path d="M10 50h14v46H10z" fill="#6d4c3a"/><path d="M18 68h72v24H18z" fill="#f7f4ef"/><path d="M22 62h20v10H22z" fill="#fff"/><path d="M46 70h44v22H46z" fill="#7a93b5"/>'),
+ sala:comodo('#d8d0c6','#8b7b6b','<path d="M12 56h76v26H12z" fill="#7b4f52"/><path d="M6 66h12v26H6zM82 66h12v26H82z" fill="#66393d"/><path d="M14 78h72v14H14z" fill="#8f5e61"/><path d="M58 16h28v24H58z" fill="#fff"/>'),
+ escritorio:comodo('#c5ced8','#6f6a66','<path d="M10 66h80v6H10z" fill="#5b432f"/><path d="M14 72h4v26h-4zM82 72h4v26h-4z" fill="#5b432f"/><path d="M32 40h36v24H32z" fill="#23262c"/><path d="M46 64h8v3h-8z" fill="#23262c"/><path d="M70 48l12-10 4 6-10 8z" fill="#e2a33b"/>'),
  outro:comodo('#c7cfc4','#8a7a66','<path d="M14 22h30v36H14z" fill="#fff"/><path d="M54 40h32v54H54z" fill="#a9805a"/><path d="M58 58h24M58 74h24" stroke="#6b4a2e" stroke-width="3"/><path d="M16 76h24v18H16z" fill="#4f7a62"/>')
 };
-const sala=nome=>SALAS[/cozinha/i.test(nome)?'cozinha':/quarto|su[ií]te/i.test(nome)?'quarto':'outro'];
+const sala=nome=>SALAS[/cozinha/i.test(nome)?'cozinha':/quarto|su[ií]te/i.test(nome)?'quarto':/sala/i.test(nome)?'sala':/escrit/i.test(nome)?'escritorio':'outro'];
 const figura=(i,alt='')=>`<img class="${i.img.startsWith('data:image/svg')?'adesivo':'foto'}" src="${esc(i.img)}" alt="${esc(alt)}">`;
 // Exemplos salvos pela versão anterior (fundo colorido) ganham o desenho novo.
 const ANTIGOS={'7a2e3a':'tesoura','9a5b12':'furadeira','2c4a7c':'controle','2f6b53':'panela','4a3a6b':'cabos'};
 const converter=d=>d.caixas.forEach(c=>c.itens.forEach(i=>{const m=i.img.match(/^data:image\/svg\+xml,.*?fill%3D%22%23([0-9a-f]{6})%22%2F%3E%3Cg%20fill%3D%22none/);if(m&&ANTIGOS[m[1]])i.img=EX[ANTIGOS[m[1]]].img}));
 let filtro='',etapa=null,filtrando=false;
-const inicial=()=>({prox:3,caixas:[
- {n:1,comodo:'Cozinha',limite:6,etapa:0,itens:[{id:'a',nome:'Panela',img:EX.panela.img},{id:'b',nome:'Tesoura',img:EX.tesoura.img},{id:'c',nome:'',img:EX.cabos.img}]},
- {n:2,comodo:'Quarto',limite:null,etapa:1,itens:[{id:'d',nome:'Controle',img:EX.controle.img}]}
+const item=(id,nome,k,local,gps=true)=>({id,nome,img:EX[k].img,local,data:'2026-12-29',gps,salvo:false});
+const inicial=()=>({prox:3,soltos:[],caixas:[
+ {n:1,comodo:'Cozinha',limite:6,etapa:0,itens:[item('a','Panela','panela','Cozinha'),item('b','Tesoura','tesoura','Cozinha'),item('c','','cabos','Quarto')]},
+ {n:2,comodo:'Quarto',limite:null,etapa:1,itens:[item('d','Controle','controle','Quarto')]}
 ]});
 let db;
 try{db=JSON.parse(localStorage.getItem(CHAVE))}catch{}
 db=db&&db.caixas?db:inicial();
 converter(db);
+db.soltos=db.soltos||[];
 let falhou=false;
 const gravar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(db));falhou=false}catch{falhou=true}};
 
@@ -182,28 +243,75 @@ const rota=()=>location.hash.slice(1);
 const atual=()=>db.caixas.find(c=>'caixa-'+c.n===rota());
 const ir=r=>{if(rota()===r)desenhar();else location.hash=r};
 
+const todos=()=>[...db.caixas.flatMap(c=>c.itens.map(i=>({c,i}))),...db.soltos.map(i=>({c:null,i}))];
+const achar=id=>todos().find(x=>x.i.id===id);
+const dia=d=>d?d.split('-').reverse().join('/'):'sem data';
+const onde=c=>c?`Caixa ${c.n} · Destino: ${c.comodo}`:'Sem caixa';
+const visto=i=>`Visto pela última vez: ${i.local||'local não informado'}, ${dia(i.data)}`;
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const CAMERA=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
+const LUPA=ic('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>'),MAIS=ic('<path d="M12 5v14M5 12h14"/>'),XIS=ic('<path d="M6 6l12 12M18 6L6 18"/>'),VOLTA=ic('<path d="M15 5l-7 7 7 7"/>');
+let densa=false,perto=false;
+const cartoes=l=>`<div class="tudo${densa?' densa':''}">${l.map(({i})=>`<button class="cartao" data-testid="cartao" data-item="${esc(i.id)}">${figura(i)}<span>${i.nome?esc(i.nome):'Sem nome'}</span></button>`).join('')}</div>`;
+
 function desenhar(){
   const r=rota(),c=atual(),t=$('#tela');
   const erro=falhou?'<p class="alerta">O navegador não deixou salvar. O que você fez agora pode se perder.</p>':'';
-  document.body.classList.toggle('busca',r==='busca');
-  $('[data-testid=inicio]').toggleAttribute('aria-current',r==='');
+  const alvo=r.startsWith('local-')?achar(r.slice(6)):null;
+  document.body.className=r==='busca'?'busca':r==='itens'?'claro':alvo?'localizar':'';
+  for(const [k,v] of [['inicio',''],['salvos','salvos']])$(`[data-testid=${k}]`).toggleAttribute('aria-current',r===v);
+  const cam=r.startsWith('camera-')?r.slice(7):null;
+  if(cam!==null)document.body.className='camera';
+  else if(c)document.body.className='caixa-aberta';
+  else if(r==='nova')document.body.className='passo';
+  if(r!=='nova')passo={comodo:'',etapa:1};
   if(c){
-    t.innerHTML=erro+`<h1 data-testid="titulo-caixa">Caixa ${c.n}</h1>
-    <p class="mut">Destino: ${esc(c.comodo)} · ${qtd(c.itens.length)}${c.limite?' de '+c.limite:''}. Escreva <b>${c.n}</b> no papelão.</p>
-    <div class="etapas" role="group" aria-label="Situação">${ETAPAS.map((e,i)=>`<button data-status="${e}" data-etapa="${i}" aria-pressed="${i===c.etapa}">${e}</button>`).join('')}</div>
-    ${c.etapa?'':`<p>Lotação: <b data-testid="lotacao">${lotacao(c)}</b></p>`}
-    ${c.limite&&c.itens.length>c.limite?'<p class="alerta" data-testid="excesso">A caixa passou do limite. Você ainda pode adicionar.</p>':''}
-    <p><button class="pri" data-testid="add-item" data-add>+ Adicionar item</button></p>
-    <div class="itens">${c.itens.map(i=>`<button class="item" data-testid="item" data-item="${esc(i.id)}">${figura(i)}<span class="pilula">${i.nome?esc(i.nome):'<span class="mut">Sem nome</span>'}</span></button>`).join('')||'<p class="vazio">Caixa vazia</p>'}</div>`;
+    const cheio=c.limite?Math.min(1,c.itens.length/c.limite):c.itens.length?1:0;
+    t.innerHTML=erro+`<header class="cab"><button data-testid="voltar-caixa" data-ir="" aria-label="Voltar">${VOLTA}</button><div><h1 data-testid="titulo-caixa">Caixa ${c.n}</h1><p class="mut">${esc(c.comodo)} · ${c.limite?c.itens.length+' de '+c.limite:qtd(c.itens.length)}</p></div></header>
+    <div class="trilha" aria-hidden="true">${ETAPAS.map((e,i)=>`<i class="${i<=c.etapa?'on':''}"></i>`).join('')}</div>
+    <p class="estado"><b data-testid="situacao">${situacao(c)}</b>${c.etapa?'':` · <span data-testid="lotacao">${lotacao(c)}</span>`}</p>
+    ${c.limite&&c.itens.length>c.limite?'<p class="mut centrado2" data-testid="excesso">Passou do limite</p>':''}
+    <div class="itens">${c.itens.map(i=>`<button class="item" data-testid="item" data-item="${esc(i.id)}">${figura(i)}<span class="pilula">${i.nome?esc(i.nome):'<span class="mut">Sem nome</span>'}</span></button>`).join('')||'<p class="vazio">Caixa vazia</p>'}</div>
+    <div class="soltos">${c.etapa<3?`<button class="pri grandao" data-testid="avancar" data-avancar>${['Fechar caixa','Saiu no caminhão','Desempacotei'][c.etapa]}</button>`:''}
+    ${c.etapa===0?`<button class="bola" data-testid="add-item" data-add aria-label="Fotografar item">${CAMERA}</button>`:''}</div>
+    ${c.etapa?'<p class="centrado2"><button class="link" data-testid="voltar-etapa" data-recuar>Voltar uma etapa</button></p>':''}`;
+  }else if(cam!==null){
+    const cx=db.caixas.find(x=>String(x.n)===cam),n=cx?cx.itens.length:db.soltos.length;
+    t.innerHTML=`<header class="cab"><div><h1>${cx?'Caixa '+cx.n:'Sem caixa'}</h1></div><span class="pilula" data-testid="contador">${cx&&cx.limite?n+' de '+cx.limite:qtd(n)}</span></header>
+    <div class="visor">${visor?`<img class="adesivo" src="${EX[visor].img}" alt="">`:'<p>Aponte para o item</p>'}<i></i><i></i><i></i><i></i></div>
+    <div class="cena" aria-label="Objetos de exemplo para fotografar">${Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" data-mira="${k}" aria-pressed="${k===visor}" aria-label="${e.nome||'emaranhado de cabos'}"><img class="adesivo" src="${e.img}" alt=""></button>`).join('')}</div>
+    <div class="disparador"><button class="bola" data-testid="camera-aparelho" data-aparelho aria-label="Usar a câmera do aparelho">${CAMERA}</button>
+    <button class="obturador" data-testid="disparo" data-disparo aria-label="Fotografar"></button>
+    <button class="pri" data-testid="pronto" data-pronto>Pronto</button></div>`;
   }else if(r==='nova'){
-    t.innerHTML=`<h1>Caixa ${db.prox}</h1><p class="mut">O número é automático.</p>
-    <form id="nova"><label for="comodo">Cômodo de destino</label><input id="comodo" data-testid="comodo" type="text" required maxlength="40" placeholder="Ex.: Cozinha">
-    <label for="limite">Limite de itens (opcional)</label><input id="limite" data-testid="limite" type="number" min="1" max="999" inputmode="numeric">
-    <div class="fim"><button class="pri" data-testid="criar-caixa">Criar e encher</button></div></form>`;
-    $('#comodo').focus();
+    t.innerHTML=`<header class="cab"><button data-testid="voltar-caixa" ${passo.etapa===1?'data-ir=""':'data-anterior'} aria-label="Voltar">${VOLTA}</button><p class="mut">Caixa ${db.prox} · ${passo.etapa} de 2</p></header>`+(passo.etapa===1
+    ?`<form id="nova"><h1 class="pergunta"><label for="comodo">Para qual cômodo ela vai?</label></h1>
+      <div class="opcoes">${['Cozinha','Quarto','Sala','Escritório'].map(n=>`<button type="button" class="comodo" data-sala="${n}"><img src="${sala(n)}" alt=""><span><b>${n}</b></span></button>`).join('')}</div>
+      <input id="comodo" data-testid="comodo" type="text" required maxlength="40" placeholder="Outro cômodo" value="${esc(passo.comodo)}">
+      <div class="soltos"><button class="pri grandao" data-testid="continuar">Continuar</button></div></form>`
+    :`<form id="nova"><h1 class="pergunta"><label for="limite">Quantos itens cabem?</label></h1>
+      <input id="limite" data-testid="limite" class="numero" type="number" min="1" max="999" inputmode="numeric" placeholder="∞">
+      <p class="mut centrado2">Deixe em branco para não limitar.</p>
+      <div class="soltos"><button class="pri grandao" data-testid="criar-caixa">Abrir a câmera</button></div></form>`);
   }else if(r==='busca'){
-    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" aria-label="Nome do item" placeholder="Buscar pelo nome" autocomplete="off"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+    t.innerHTML=`<div id="res" aria-live="polite"></div><div class="campo"><input id="q" data-testid="campo-busca" type="search" aria-label="Nome do item" placeholder="Buscar pelo nome" autocomplete="off"><button data-ir="" data-testid="fechar-busca" aria-label="Fechar busca">${XIS}</button></div>`;
     $('#q').oninput=buscar;$('#q').focus();buscar();
+  }else if(r==='itens'){
+    const l=todos();
+    t.innerHTML=erro+`<div class="topo"><button data-ir="" data-testid="voltar" aria-label="Voltar">${VOLTA}</button><h1>${l.length===1?'1 item':l.length+' itens'} <span>cadastrados</span></h1><button data-testid="densidade" data-densidade aria-pressed="${densa}" aria-label="Mudar densidade da grade">${ic('<path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01"/>')}</button></div>${cartoes(l)}
+    <div class="soltos"><button class="bola" data-ir="busca" aria-label="Buscar item">${LUPA}</button><button class="bola escura" data-testid="novo-solto" data-add aria-label="Novo item">${MAIS}</button></div>`;
+  }else if(r==='salvos'){
+    const l=todos().filter(x=>x.i.salvo);
+    t.innerHTML=erro+`<h1>Salvos</h1>${l.length?cartoes(l):'<p class="mut">Marque um item para ele aparecer aqui.</p>'}`;
+  }else if(alvo){
+    const {c:cx,i}=alvo,lugar=`${esc(i.local||'Local não informado')} · ${cx?'Caixa '+cx.n:'Sem caixa'} · ${dia(i.data)}`;
+    t.innerHTML=`<img class="nevoa" src="${esc(i.img)}" alt="">
+    <div class="alvo"><p>Localizando<b>${esc(i.nome||'Item sem nome')}</b></p>${figura(i)}</div>
+    ${!i.gps?`<div class="centro" data-testid="sem-local"><p class="grande">${esc(i.local||'Local não informado')}</p><p>${cx?'Caixa '+cx.n:'Sem caixa'} · ${dia(i.data)}</p><p class="nota">Este item não tem localização salva.</p></div>`
+    :perto?`<div class="centro" data-testid="perto"><p class="grande">Você está perto</p><p>${lugar}</p></div>`
+    :`<div class="centro"><svg class="seta" data-testid="seta" viewBox="0 0 100 100" aria-label="Seta para a esquerda, à frente"><path d="M14 22Q30 8 52 6" opacity=".55"/><circle cx="62" cy="6" r="2.5"/><path d="M70 82L30 40M27 66V37h30"/></svg>
+     <p class="grande" data-testid="distancia"><b>12</b> <span>metros<br>à sua</span> <b>esquerda</b></p><p>${lugar}</p><p class="nota">Distância de exemplo, até onde a foto foi tirada.</p></div>`}
+    <div class="soltos"><button class="bola" data-testid="fechar-local" data-fechar aria-label="Fechar">${XIS}</button>${i.gps&&!perto?'<button data-testid="aproximar" data-aproximar>Simular: cheguei perto</button>':''}</div>`;
   }else{
     const salas=new Map();
     for(const c of db.caixas){const k=limpo(c.comodo),v=salas.get(k)||{nome:c.comodo,n:0};v.n+=c.itens.length;salas.set(k,v)}
@@ -211,7 +319,7 @@ function desenhar(){
     const caixas=db.caixas.filter(c=>(!filtro||limpo(c.comodo)===filtro)&&(etapa===null||c.etapa===etapa));
     t.innerHTML=erro+`<h1>Minha mudança</h1><div class="titulo"><h2>Cômodos de destino</h2><button data-testid="ver-todos" data-todos>Ver todos</button></div>
     <div class="faixa">${[...salas].map(([k,v])=>`<button class="comodo" data-testid="comodo-card" data-filtro="${esc(k)}" aria-pressed="${k===filtro}"><img src="${sala(v.nome)}" alt=""><span><b>${esc(v.nome)}</b>${qtd(v.n)}</span></button>`).join('')}</div>
-    <div class="titulo"><h2>Caixas <sup>(${qtd(db.caixas.reduce((n,c)=>n+c.itens.length,0))})</sup></h2><button data-testid="filtrar" data-filtrar aria-expanded="${filtrando}">Filtrar</button></div>
+    <div class="titulo"><h2><button data-testid="todos-itens" data-ir="itens">Caixas <sup>(${qtd(todos().length)})</sup> ›</button></h2><button data-testid="filtrar" data-filtrar aria-expanded="${filtrando}">Filtrar</button></div>
     ${filtrando?`<div class="filtros">${ETAPAS.map((e,i)=>`<button data-filtro-etapa="${i}" aria-pressed="${etapa===i}">${e}</button>`).join('')}</div>`:''}
     ${caixas.length?'':'<p class="mut">Nenhuma caixa com esse filtro.</p>'}
     <div class="grade">${caixas.map(c=>`<button class="caixa" data-testid="caixa" data-ir="caixa-${c.n}"><span class="papelao">${c.itens.slice(-4).map(i=>figura(i)).join('')}</span><span class="pilula">Caixa ${c.n} · ${esc(c.comodo)}</span><span class="mut">${qtd(c.itens.length)} · ${c.etapa?situacao(c):lotacao(c)}</span></button>`).join('')}</div>
@@ -221,32 +329,43 @@ function desenhar(){
 const limpo=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function buscar(){
   const q=limpo($('#q').value),out=$('#res');
-  if(!q){out.innerHTML='<h1>Onde está?</h1><p class="mut">Itens sem nome não aparecem na busca, só dentro da caixa.</p>';return}
-  const achados=db.caixas.flatMap(c=>c.itens.filter(i=>i.nome&&limpo(i.nome).includes(q)).map(i=>({c,i})));
-  out.innerHTML=achados.length?achados.map(({c,i})=>`<div class="lixo"><button data-testid="apagar-achado" data-excluir="${esc(i.id)}" aria-label="Apagar ${esc(i.nome)}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div><button class="achado" data-testid="resultado" data-ir="caixa-${c.n}"><h2>Achei!</h2><span class="papelao">${c.itens.filter(x=>x!==i).slice(-4).map(x=>figura(x)).join('')}</span>${figura(i,'Foto de '+i.nome)}<span class="pilula">${esc(i.nome)}</span><span>Caixa ${c.n} · Destino: ${esc(c.comodo)}</span><span class="mut">Situação: ${situacao(c)}</span></button>`).join(''):'<h1>Onde está?</h1><p class="mut">Nada com esse nome.</p>';
+  if(!q){out.innerHTML='<h1>Onde está?</h1>';return}
+  const achados=todos().filter(({i})=>i.nome&&limpo(i.nome).includes(q));
+  out.innerHTML=achados.length?achados.map(({c,i})=>`<div class="lixo"><button data-testid="apagar-achado" data-excluir="${esc(i.id)}" aria-label="Apagar ${esc(i.nome)}">${ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}</button></div><button class="achado" data-testid="resultado" ${c?`data-ir="caixa-${c.n}"`:`data-item="${esc(i.id)}"`}><h2>Achei!</h2><span class="papelao">${c?c.itens.filter(x=>x!==i).slice(-4).map(x=>figura(x)).join(''):''}</span>${figura(i,'Foto de '+i.nome)}<span class="pilula">${esc(i.nome)}</span><span>${esc(onde(c))}</span><span class="mut">${c?'Situação: '+situacao(c)+'<br>':''}${esc(visto(i))}</span></button><p class="centrado"><button data-ir="local-${esc(i.id)}">Localizar</button></p>`).join(''):'<h1>Onde está?</h1><p class="mut">Nada com esse nome.</p>';
 }
 
-// Folha do item
+// Folha do item: captura e detalhe
 const folha=$('#folha');
-let edit=null,img='';
-function abrir(item){
-  edit=item||null;img=item?item.img:'';
-  $('#folha-titulo').textContent=item?'Editar item':'Novo item';
-  $('#foto').value='';$('#nome').value=item?item.nome:'';
-  $('#aviso').hidden=true;$('#escolha').hidden=!!item;
-  $('#apagar').hidden=!item;$('#apagar').textContent='Apagar';
+let edit=null,img='',salvo=false;
+function abrir(id){
+  const a=achar(id);if(!a)return;edit=a.i;img=edit.img;salvo=!!edit.salvo;
+  preencher(edit.nome,edit.local||'',!!edit.gps,a.c);
+  $('#info').textContent=[onde(a.c),a.c?'Situação: '+situacao(a.c):'',visto(edit)].filter(Boolean).join(' · ');
+  $('#aviso').hidden=true;$('#apagar').hidden=false;$('#apagar').textContent='Apagar';
   mostrar();folha.showModal();
 }
-function mostrar(){
-  $('#dados').hidden=$('#salvar').hidden=!img;folha.classList.toggle('captura-aberta',!!img);
-  $('#escolha').hidden=!!img||!!edit;
-  if(img){const d=img.startsWith('data:image/svg'),p=$('#previa');p.src=$('#fundo').src=img;p.className=d?'adesivo':'foto';$('#cena').classList.toggle('propria',!d);etiquetar()}
+function sugerir(src,nome,doAparelho){
+  edit=null;img=src;salvo=false;deAparelho=!!doAparelho;
+  preencher(nome,ultimoLocal,true,db.caixas.find(x=>'camera-'+x.n===rota()));
+  $('#aviso').textContent='Não reconheci. Dê um nome, se quiser.';$('#aviso').hidden=!!nome;$('#apagar').hidden=true;
+  mostrar();folha.showModal();
 }
-function etiquetar(){$('#etiqueta').textContent=$('#nome').value.trim()||'Sem nome'}
-$('#nome').oninput=etiquetar;
-function sugerir(src,nome){img=src;$('#nome').value=nome;$('#aviso').hidden=!!nome;mostrar()}
-$('#exemplos').innerHTML=Object.entries(EX).map(([k,e])=>`<button data-exemplo="${k}" aria-label="Exemplo: ${e.nome||'emaranhado de cabos'}"><img class="adesivo" src="${e.img}" alt=""></button>`).join('');
-$('#exemplos').onclick=ev=>{const b=ev.target.closest('[data-exemplo]');if(b){const e=EX[b.dataset.exemplo];sugerir(e.img,e.nome)}};
+function preencher(nome,local,gps,cx){
+  $('#foto').value='';$('#nome').value=nome;$('#local').value=local;$('#gps').checked=gps;
+  $('#caixa-item').innerHTML='<option value="">Sem caixa</option>'+db.caixas.map(c=>`<option value="${c.n}">Caixa ${c.n} · ${esc(c.comodo)}</option>`).join('');
+  $('#caixa-item').value=cx?cx.n:'';
+}
+function marcar(){$('#marcar').textContent=salvo?'★ Nos salvos':'☆ Salvar nos favoritos';$('#marcar').setAttribute('aria-pressed',salvo)}
+function mostrar(){
+  folha.classList.add('captura-aberta');folha.classList.toggle('registro',!edit);
+  $('#folha-titulo').textContent=edit?'Item':'Registrar';
+  $('#salvar').textContent=edit?'Salvar':'Guardar e fotografar o próximo';$('#cancelar').textContent=edit?'Cancelar':'Refazer a foto';
+  $('#dados').hidden=$('#salvar').hidden=false;marcar();
+  const d=img.startsWith('data:image/svg'),p=$('#previa');p.src=$('#fundo').src=img;p.className=d?'adesivo':'foto';$('#cena').classList.toggle('propria',!d);etiquetar();
+}
+function etiquetar(){$('#etiqueta').textContent=[$('#nome').value.trim()||'Sem nome',$('#local').value.trim(),dia(edit?edit.data:hoje())].filter(Boolean).join(' · ')}
+const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$('#nome').oninput=$('#local').oninput=etiquetar;
 $('#foto').onchange=ev=>{
   const f=ev.target.files[0];if(!f)return;
   const url=URL.createObjectURL(f),im=new Image();
@@ -254,41 +373,68 @@ $('#foto').onchange=ev=>{
     const k=Math.min(1,480/Math.max(im.width,im.height)),cv=document.createElement('canvas');
     cv.width=Math.max(1,im.width*k);cv.height=Math.max(1,im.height*k);
     cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
-    URL.revokeObjectURL(url);sugerir(cv.toDataURL('image/jpeg',.75),'');
+    URL.revokeObjectURL(url);sugerir(cv.toDataURL('image/jpeg',.75),'',true);
   };
   im.onerror=()=>{URL.revokeObjectURL(url);alertar('Não consegui abrir essa foto.')};
   im.src=url;
 };
-function alertar(m){const a=$('#aviso');a.textContent=m;a.hidden=false;$('#dados').hidden=false}
+function alertar(m){const v=$('.visor');if(v)v.insertAdjacentHTML('beforeend',`<p class="alerta">${esc(m)}</p>`)}
 $('#cancelar').onclick=()=>folha.close();
-folha.addEventListener('close',()=>{$('#aviso').textContent='Não reconheci este item. Digite o nome, se quiser.'});
+const tirar=i=>{for(const c of db.caixas)c.itens=c.itens.filter(x=>x!==i);db.soltos=db.soltos.filter(x=>x!==i)};
+function guardar(){
+  if(!img)return;
+  const i=edit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),img,data:hoje()};
+  i.nome=$('#nome').value.trim();i.local=$('#local').value.trim();i.gps=$('#gps').checked;i.salvo=salvo;
+  const destino=db.caixas.find(c=>String(c.n)===$('#caixa-item').value),lista=destino?destino.itens:db.soltos;
+  if(!lista.includes(i)){tirar(i);(destino?destino.itens:db.soltos).push(i)}
+  gravar();return i;
+}
 $('#salvar').onclick=()=>{
-  const c=atual();if(!c||!img)return;
-  const nome=$('#nome').value.trim();
-  if(edit)edit.nome=nome;else c.itens.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome,img});
-  gravar();folha.close();desenhar();
+  const novo=!edit,i=guardar();if(!i)return;folha.close();
+  if(!novo){desenhar();return}
+  ultimoLocal=i.local;visor='';
+  const cx=db.caixas.find(x=>'camera-'+x.n===rota());
+  if(cx&&cx.limite&&cx.itens.length===cx.limite){ir('caixa-'+cx.n);return}
+  desenhar();
+  // no aparelho, o mesmo toque já reabre a câmera para o próximo item
+  if(deAparelho)$('#foto').click();
 };
+$('#marcar').onclick=()=>{salvo=!salvo;marcar()};
+$('#localizar').onclick=()=>{const i=guardar();if(i){folha.close();perto=false;ir('local-'+i.id)}};
 $('#apagar').onclick=()=>{
   const b=$('#apagar');
   if(b.textContent==='Apagar'){b.textContent='Toque de novo para apagar';return}
-  const c=atual();c.itens=c.itens.filter(i=>i!==edit);gravar();folha.close();desenhar();
+  tirar(edit);gravar();folha.close();desenhar();
 };
 
+let antes='';
+let passo={comodo:'',etapa:1},visor='',ultimoLocal='',deAparelho=false;
+const abrirCamera=n=>{visor='';ir('camera-'+n)};
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('button');if(!b)return;
+  const b=ev.target.closest('button');if(!b||folha.contains(b))return;
   const d=b.dataset,c=atual();
-  if('ir'in d)ir(d.ir);
+  if('ir'in d){if(d.ir.startsWith('local-')){perto=false;antes=rota()}ir(d.ir)}
   else if('todos'in d){filtro='';etapa=null;filtrando=false;desenhar()}
   else if('filtrar'in d){filtrando=!filtrando;if(!filtrando)etapa=null;desenhar()}
   else if('filtroEtapa'in d){etapa=etapa===+d.filtroEtapa?null:+d.filtroEtapa;desenhar()}
   else if('excluir'in d){
     if(!d.certo){b.dataset.certo=1;b.append(' Toque de novo para apagar');return}
-    for(const x of db.caixas)x.itens=x.itens.filter(i=>i.id!==d.excluir);gravar();buscar();
+    tirar(achar(d.excluir).i);gravar();buscar();
   }
   else if('filtro'in d){filtro=filtro===d.filtro?'':d.filtro;desenhar()}
-  else if('etapa'in d){c.etapa=+d.etapa;gravar();desenhar()}
-  else if('add'in d)abrir();
-  else if('item'in d)abrir(c.itens.find(i=>i.id===d.item));
+  else if('densidade'in d){densa=!densa;desenhar()}
+  else if('aproximar'in d){perto=true;desenhar()}
+  else if('fechar'in d)ir(antes.startsWith('local-')?'':antes);
+  else if('avancar'in d){c.etapa=Math.min(3,c.etapa+1);gravar();desenhar()}
+  else if('recuar'in d){c.etapa=Math.max(0,c.etapa-1);gravar();desenhar()}
+  else if('add'in d)abrirCamera(c?c.n:0);
+  else if('mira'in d){visor=d.mira;desenhar()}
+  else if('disparo'in d){const e=EX[visor||'tesoura'];sugerir(e.img,e.nome)}
+  else if('aparelho'in d)$('#foto').click();
+  else if('pronto'in d){const n=rota().slice(7);ir(n==='0'?'itens':'caixa-'+n)}
+  else if('sala'in d){passo={comodo:d.sala,etapa:2};desenhar();$('#limite').focus()}
+  else if('anterior'in d){passo.etapa=1;desenhar()}
+  else if('item'in d){antes=rota();abrir(d.item)}
   else if('reiniciar'in d){
     if(b.textContent!=='Toque de novo: apaga o que você criou'){b.textContent='Toque de novo: apaga o que você criou';return}
     db=inicial();gravar();desenhar();
@@ -296,10 +442,13 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('submit',ev=>{
   ev.preventDefault();
-  const comodo=$('#comodo').value.trim();if(!comodo){$('#comodo').value='';$('#comodo').reportValidity();return}
+  if(passo.etapa===1){
+    const nome=$('#comodo').value.trim();if(!nome){$('#comodo').value='';$('#comodo').reportValidity();return}
+    passo={comodo:nome,etapa:2};desenhar();$('#limite').focus();return;
+  }
   const n=db.prox++;
-  db.caixas.push({n,comodo,limite:parseInt($('#limite').value,10)||null,etapa:0,itens:[]});
-  gravar();ir('caixa-'+n);
+  db.caixas.push({n,comodo:passo.comodo,limite:parseInt($('#limite').value,10)||null,etapa:0,itens:[]});
+  gravar();abrirCamera(n);
 });
 addEventListener('hashchange',()=>{if(folha.open)folha.close();desenhar();scrollTo(0,0)});
 desenhar();
