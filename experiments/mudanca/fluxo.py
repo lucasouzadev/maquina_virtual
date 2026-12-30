@@ -57,12 +57,17 @@ def toque_de_dedo(rotulo):
     """Android: toque do sistema (adb) no botão visível, como um dedo, com o teclado aberto."""
     time.sleep(2)
     foto("antes-do-toque-de-dedo")
-    for _ in range(4):
+    for _ in range(5):
         subprocess.run(["adb", "shell", "uiautomator", "dump", "/data/local/tmp/ui.xml"], capture_output=True)
         xml = subprocess.run(["adb", "shell", "cat", "/data/local/tmp/ui.xml"], capture_output=True, text=True).stdout
         for no in re.findall(r"<node [^>]*>", xml):
             if f'text="{rotulo}"' in no or f'content-desc="{rotulo}"' in no:
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", re.search(r'bounds="([^"]+)"', no)[1]))
+                if y2 - y1 < 20:  # recortado: o botão está atrás do teclado
+                    print(f"ACHADO: o teclado cobre o botão {rotulo}; fechando o teclado antes de tocar")
+                    foto("teclado-cobre-botao")
+                    subprocess.run(["adb", "shell", "input", "keyevent", "4"], check=True)
+                    break
                 print("toque de dedo em", rotulo, (x1, y1, x2, y2))
                 subprocess.run(["adb", "shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)], check=True)
                 time.sleep(2)
